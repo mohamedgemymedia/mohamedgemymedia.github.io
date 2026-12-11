@@ -583,6 +583,9 @@ html[data-theme="light"] .link-card {
 }
 
 /* ---------- 10 section head + stats ---------- */
+.services {
+  margin-top: 34px;
+}
 .sec-title {
   font-size: 13px;
   font-weight: 800;
