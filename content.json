@@ -12,15 +12,50 @@
     "updated": "2026-12-11"
   },
   "stats": [
-    { "value": 100, "prefix": "+", "suffix": "", "label": "مشروع منفّذ" },
-    { "value": 50, "prefix": "+", "suffix": "", "label": "عميل" },
-    { "value": 5, "prefix": "", "suffix": "+", "label": "سنين خبرة" }
+    {
+      "value": 100,
+      "prefix": "+",
+      "suffix": "",
+      "label": "مشروع منفّذ"
+    },
+    {
+      "value": 50,
+      "prefix": "+",
+      "suffix": "",
+      "label": "عميل"
+    },
+    {
+      "value": 5,
+      "prefix": "",
+      "suffix": "+",
+      "label": "سنين خبرة"
+    }
   ],
   "links": [
-    { "brand": "youtube", "name": "يوتيوب", "handle": "@AlamBogy", "url": "https://youtube.com/@AlamBogy" },
-    { "brand": "tiktok", "name": "تيك توك", "handle": "@alambogy_", "url": "https://tiktok.com/@alambogy_" },
-    { "brand": "facebook", "name": "فيسبوك", "handle": "Mohamed Gemy", "url": "https://www.facebook.com/people/Mohamed-Gemy/61569143671916/" },
-    { "brand": "whatsapp", "name": "واتساب", "handle": "+20 111 015 9221", "url": "https://wa.me/201110159221" }
+    {
+      "brand": "youtube",
+      "name": "يوتيوب",
+      "handle": "@AlamBogy",
+      "url": "https://youtube.com/@AlamBogy"
+    },
+    {
+      "brand": "tiktok",
+      "name": "تيك توك",
+      "handle": "@alambogy_",
+      "url": "https://tiktok.com/@alambogy_"
+    },
+    {
+      "brand": "facebook",
+      "name": "فيسبوك",
+      "handle": "Mohamed Gemy",
+      "url": "https://www.facebook.com/people/Mohamed-Gemy/61569143671916/"
+    },
+    {
+      "brand": "whatsapp",
+      "name": "واتساب",
+      "handle": "+20 111 015 9221",
+      "url": "https://wa.me/201110159221"
+    }
   ],
   "services": [
     {
@@ -74,5 +109,16 @@
       ]
     }
   ],
-  "works": []
+  "works": [
+    {
+      "slug": "test-publish",
+      "title": "عمل تجريبي للنشر",
+      "caption": "ده عمل تجريبي اتعمل للتأكد إن النشر من لوحة التحكم شغال.",
+      "image": "",
+      "link": "",
+      "youtube": "",
+      "tiktok": "",
+      "body": []
+    }
+  ]
 }
