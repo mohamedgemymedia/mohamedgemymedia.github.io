@@ -487,7 +487,7 @@ async function save() {
   const btn = document.getElementById('saveBtn');
   const pubState = document.getElementById('pubState');
   const setState = (txt) => {
-    if (pubState) pubState.innerHTML = txt;
+    if (pubState) pubState.textContent = txt;
   };
 
   // validate
@@ -532,7 +532,7 @@ async function save() {
     setState('بنعمل الكوميت…');
     await pushCommit(entries);
     pending.clear();
-    setState('اتنشر ✓ <b>جيتهاب بيبني الموقع خلال دقيقة تقريبًا</b>');
+    setState('اتنشر ✓ — جيتهاب بيبني الموقع خلال دقيقة تقريبًا');
     toast('تم الحفظ والنشر');
     setTimeout(() => boot(), 1200);
   } catch (e) {
