@@ -1,0 +1,9 @@
+{
+  "name": "mohamedgemymedia-site",
+  "private": true,
+  "type": "module",
+  "description": "موقع محمد جيمي — صفحات ثابتة مولّدة من content.json",
+  "scripts": {
+    "build": "node _build/build.mjs"
+  }
+}
