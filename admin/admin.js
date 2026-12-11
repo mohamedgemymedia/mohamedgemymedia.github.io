@@ -11,8 +11,13 @@ import { allPages, slugify, BASE } from '/_build/render.js';
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
 const BRANCH = 'main';
-const CLIENT_ID = 'Ov23liXoM8gqEm9m4FGa';
 const ALLOWED_LOGIN = 'mohamedgemymedia';
+const TOKEN_URL =
+  'https://github.com/settings/personal-access-tokens/new?name=' +
+  encodeURIComponent('MOHAMED GEMY Media — Admin') +
+  '&description=' +
+  encodeURIComponent('Admin panel for mohamedgemymedia.github.io') +
+  '&target_name=mohamedgemymedia&expires_in=365&contents=write';
 const TOKEN_KEY = 'mg-admin-token';
 
 const app = document.getElementById('app');
@@ -69,79 +74,54 @@ async function api(path, opts = {}) {
   return body;
 }
 
-/* ---------- sign in: GitHub device flow ---------- */
-async function signIn() {
+/* ---------- sign in: a GitHub token he creates once ---------- */
+function signIn(msg) {
+  const input = h('input', {
+    type: 'password',
+    id: 'tokenInput',
+    dir: 'ltr',
+    placeholder: 'github_pat_...',
+    autocomplete: 'off',
+    spellcheck: 'false',
+  });
+  const btn = h('button', { class: 'btn', onclick: () => useToken(input.value.trim(), btn) }, 'دخول');
   app.replaceChildren(
     h(
       'section',
       { class: 'signin' },
       h('h1', {}, 'دخول لوحة التحكم'),
-      h('p', {}, 'الدخول بحساب GitHub بتاعك. اضغط الزر، وافتح الصفحة اللي هتفتح، واكتب الكود اللي تحت.'),
-      h('div', { class: 'code-box', id: 'codeBox' }, h('code', { id: 'codeText' }, '••••-••••'), h('div', { class: 'hint', id: 'codeHint' }, 'بنجهّز الكود…')),
-      h('button', { class: 'btn', id: 'startBtn', onclick: startDeviceFlow }, 'دخول بحساب GitHub')
+      h('p', {}, 'الدخول بمفتاح من حساب GitHub بتاعك. المفتاح بيتحفظ في المتصفح ده بس، ومش بيتبعت لأي حد.'),
+      h(
+        'ol',
+        { class: 'steps' },
+        h('li', {}, h('a', { class: 'lnk', href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'افتح صفحة إنشاء المفتاح'), ' — الاسم والصلاحية متظبطين جاهزين.'),
+        h('li', {}, 'في «Repository access» اختار ', h('b', {}, 'Only select repositories'), ' وحدد ', h('b', {}, REPO), '.'),
+        h('li', {}, 'اضغط ', h('b', {}, 'Generate token'), ' وانسخ المفتاح اللي هيظهر (بيظهر مرة واحدة بس).'),
+        h('li', {}, 'الصقه هنا واضغط دخول.')
+      ),
+      h('div', { class: 'field' }, input),
+      btn,
+      msg ? h('p', { class: 'notice err' }, msg) : null
     )
   );
 }
 
-async function startDeviceFlow() {
-  const btn = document.getElementById('startBtn');
-  const codeText = document.getElementById('codeText');
-  const codeHint = document.getElementById('codeHint');
+async function useToken(t, btn) {
+  if (!t) return toast('الصق المفتاح الأول');
   btn.disabled = true;
-  try {
-    const res = await fetch('https://github.com/login/device/code', {
-      method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_id: CLIENT_ID, scope: 'public_repo' }),
-    });
-    const d = await res.json();
-    if (!d.device_code) throw new Error(d.error_description || 'تعذر بدء الدخول');
-    codeText.textContent = d.user_code;
-    codeHint.textContent = 'افتح ' + d.verification_uri + ' واكتب الكود';
-    const open = h(
-      'a',
-      { class: 'btn', href: d.verification_uri, target: '_blank', rel: 'noopener' },
-      'افتح صفحة GitHub'
-    );
-    btn.replaceWith(open);
-
-    let wait = (d.interval || 5) * 1000;
-    const deadline = Date.now() + (d.expires_in || 900) * 1000;
-    while (Date.now() < deadline) {
-      await sleep(wait);
-      const r = await fetch('https://github.com/login/oauth/access_token', {
-        method: 'POST',
-        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          client_id: CLIENT_ID,
-          device_code: d.device_code,
-          grant_type: 'urn:ietf:params:oauth:grant-type:device_code',
-        }),
-      });
-      const j = await r.json();
-      if (j.access_token) {
-        await acceptToken(j.access_token);
-        return;
-      }
-      if (j.error === 'slow_down') wait += 5000;
-      else if (j.error && j.error !== 'authorization_pending') throw new Error(j.error_description || j.error);
-    }
-    throw new Error('انتهت صلاحية الكود، جرّب تاني');
-  } catch (e) {
-    toast(e.message);
-    btn.disabled = false;
-  }
-}
-
-async function acceptToken(t) {
   token = t;
-  const me = await api('/user');
-  if (!me || me.login !== ALLOWED_LOGIN) {
+  try {
+    const me = await api('/user');
+    if (!me || me.login !== ALLOWED_LOGIN) throw new Error('المفتاح ده لحساب تاني' + (me ? ' (' + me.login + ')' : ''));
+    const repo = await api(`/repos/${OWNER}/${REPO}`);
+    if (!repo.permissions || !repo.permissions.push) throw new Error('المفتاح مش معاه صلاحية كتابة على المستودع');
+    localStorage.setItem(TOKEN_KEY, t);
+    await boot();
+  } catch (e) {
     token = '';
-    throw new Error('الحساب ده مش صاحب الموقع (' + ((me && me.login) || '?') + ')');
+    btn.disabled = false;
+    signIn(e.message);
   }
-  localStorage.setItem(TOKEN_KEY, t);
-  await boot();
 }
 
 function signOut() {
@@ -173,7 +153,7 @@ async function boot() {
     if (e.status === 401) {
       localStorage.removeItem(TOKEN_KEY);
       token = '';
-      signIn();
+      signIn('المفتاح مش شغال أو انتهت صلاحيته. اعمل واحد جديد.');
       return;
     }
     app.replaceChildren(

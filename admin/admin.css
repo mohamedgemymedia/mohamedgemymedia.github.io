@@ -321,3 +321,29 @@
   border-color: rgba(239, 68, 68, 0.5);
   color: #fca5a5;
 }
+
+/* steps + inline link */
+.steps {
+  text-align: start;
+  margin: 16px 0 4px;
+  padding-inline-start: 18px;
+  font-size: 13px;
+  line-height: 2;
+  color: var(--muted);
+}
+.steps li::marker {
+  color: var(--p2);
+  font-weight: 800;
+}
+.steps b {
+  color: var(--ink);
+}
+.lnk {
+  color: var(--p2);
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.adm-ghost[hidden] {
+  display: none;
+}
