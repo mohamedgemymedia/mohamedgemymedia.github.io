@@ -11,13 +11,16 @@ import { allPages, slugify, BASE } from '/_build/render.js';
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
 const BRANCH = 'main';
-const ALLOWED_LOGIN = 'mohamedgemymedia';
+const ACCOUNT = 'moahemdgemy-max'; // the GitHub account that signs in here
+const INVITE_URL = `https://github.com/${OWNER}/${REPO}/invitations`;
 const TOKEN_URL =
   'https://github.com/settings/personal-access-tokens/new?name=' +
   encodeURIComponent('MOHAMED GEMY Media — Admin') +
   '&description=' +
   encodeURIComponent('Admin panel for mohamedgemymedia.github.io') +
-  '&target_name=mohamedgemymedia&expires_in=365&contents=write';
+  '&target_name=' +
+  ACCOUNT +
+  '&expires_in=365&contents=write';
 const TOKEN_KEY = 'mg-admin-token';
 
 const app = document.getElementById('app');
@@ -94,8 +97,15 @@ function signIn(msg) {
       h(
         'ol',
         { class: 'steps' },
+        h(
+          'li',
+          {},
+          'اقبل دعوة المشاركة على المستودع: ',
+          h('a', { class: 'lnk', href: INVITE_URL, target: '_blank', rel: 'noopener' }, 'صفحة الدعوة'),
+          ' — اضغط Accept invitation.'
+        ),
         h('li', {}, h('a', { class: 'lnk', href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'افتح صفحة إنشاء المفتاح'), ' — الاسم والصلاحية متظبطين جاهزين.'),
-        h('li', {}, 'في «Repository access» اختار ', h('b', {}, 'Only select repositories'), ' وحدد ', h('b', {}, REPO), '.'),
+        h('li', {}, 'في «Repository access» سيبها ', h('b', {}, 'All repositories'), ' (مفيش غير مستودع واحد).'),
         h('li', {}, 'اضغط ', h('b', {}, 'Generate token'), ' وانسخ المفتاح اللي هيظهر (بيظهر مرة واحدة بس).'),
         h('li', {}, 'الصقه هنا واضغط دخول.')
       ),
@@ -112,9 +122,10 @@ async function useToken(t, btn) {
   token = t;
   try {
     const me = await api('/user');
-    if (!me || me.login !== ALLOWED_LOGIN) throw new Error('المفتاح ده لحساب تاني' + (me ? ' (' + me.login + ')' : ''));
+    if (!me || !me.login) throw new Error('المفتاح مش صالح، اعمل واحد جديد.');
     const repo = await api(`/repos/${OWNER}/${REPO}`);
-    if (!repo.permissions || !repo.permissions.push) throw new Error('المفتاح مش معاه صلاحية كتابة على المستودع');
+    if (!repo.permissions || !repo.permissions.push)
+      throw new Error('الحساب ' + me.login + ' مش معاه صلاحية كتابة على المستودع. اقبل دعوة المشاركة الأول، وبعدين اعمل المفتاح من نفس الحساب.');
     localStorage.setItem(TOKEN_KEY, t);
     await boot();
   } catch (e) {
