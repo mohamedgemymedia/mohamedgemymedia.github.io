@@ -137,12 +137,20 @@ label.chk span{font-size:14px;color:#dcdce6;margin:0}
 .nojs{max-width:640px;margin:60px auto;padding:0 20px;text-align:center}
 .homehero{padding-top:30px}
 .homeavatar{width:300px;height:auto;border-radius:0;border:0;margin:0 auto 18px;object-fit:contain}
+
+.brandrow{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 auto 12px;flex-wrap:nowrap}
+.brandrow .brandsig{display:block;width:auto;height:46px;flex:0 0 auto}
+.brandrow .brandword{margin:0;font-size:clamp(15px,3.4vw,21px);line-height:1.2;letter-spacing:.2px;white-space:nowrap}
+.homehero{padding-top:22px}
+@media(max-width:560px){.brandrow{gap:9px}.brandrow .brandsig{height:34px}.brandrow .brandword{font-size:15px}}
 </style></head>
 <body>
 <div class="wrap">
     <div class="hero homehero">
-      <img src="/signature.png" alt="محمد جيمي ميديا" class="homeavatar">
-      <h1>MOHAMED GEMY Media</h1>
+      <div class="brandrow">
+        <img class="brandsig" src="/signature.png" alt="محمد جيمي ميديا">
+        <h1 class="brandword">MOHAMED GEMY Media</h1>
+      </div>
       <p>صفحة الروابط الرسمية على يوتيوب وتيك توك وإنستجرام وفيسبوك وواتساب.</p>
     </div>
     <div class="cover"><img src="/media/cover.jpg" alt="MOHAMED GEMY Media" width="1200" height="1600"></div>
