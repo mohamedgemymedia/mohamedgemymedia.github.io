@@ -123,9 +123,22 @@ async function useToken(t, btn) {
   try {
     const me = await api('/user');
     if (!me || !me.login) throw new Error('المفتاح مش صالح، اعمل واحد جديد.');
-    const repo = await api(`/repos/${OWNER}/${REPO}`);
+    let repo;
+    try {
+      repo = await api(`/repos/${OWNER}/${REPO}`);
+    } catch (e) {
+      if (e.status === 404 || e.status === 403) {
+        throw new Error(
+          'المفتاح ده مش شايف المستودع ' + OWNER + '/' + REPO + '. يعني الحساب ' + me.login +
+            ' مش متضاف على المستودع. اقبل دعوة المشاركة الأول، وبعدها اعمل مفتاح جديد من نفس اللينك.'
+        );
+      }
+      throw e;
+    }
     if (!repo.permissions || !repo.permissions.push)
-      throw new Error('الحساب ' + me.login + ' مش معاه صلاحية كتابة على المستودع. اقبل دعوة المشاركة الأول، وبعدين اعمل المفتاح من نفس الحساب.');
+      throw new Error(
+        'الحساب ' + me.login + ' شايف المستودع ' + OWNER + '/' + REPO + ' بس من غير صلاحية كتابة. لازم صلاحية Write، وبعدها اعمل مفتاح جديد.'
+      );
     localStorage.setItem(TOKEN_KEY, t);
     await boot();
   } catch (e) {
