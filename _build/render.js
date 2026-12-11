@@ -168,9 +168,9 @@ const background = `<div class="bg" aria-hidden="true">
 const toast = '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
 
 const footer = (site) => `<footer class="foot">
-  <p class="foot-name">${esc(site.displayName || site.name)}</p>
+  <p class="foot-name">${esc(site.displayName || 'Mohamed Gemy')}</p>
   <p class="foot-tag">${esc(site.tagline.replace(/\.$/, ''))}</p>
-  <p class="foot-copy">© <span id="year">2026</span> ${esc(site.displayName || site.name)} — كل الحقوق محفوظة</p>
+  <p class="foot-copy">© <span id="year">2026</span> ${esc(site.displayName || 'Mohamed Gemy')} — كل الحقوق محفوظة</p>
   <p class="foot-links">
     <a href="https://wa.me/${site.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">واتساب</a>
     <span aria-hidden="true">·</span>
@@ -193,8 +193,8 @@ const cta = (site) => `<section class="cta" aria-labelledby="cta-title">
 const topbar = (site, backHref, backLabel) => `<header class="topbar">
   <a class="back" href="${backHref}">${arrowIcon}<span>${esc(backLabel)}</span></a>
   <a class="topbar-id" href="/">
-    <img src="/assets/profile.webp" width="40" height="40" alt="${esc(site.displayName || site.name)}" decoding="async">
-    <span>${esc(site.displayName || site.name)}</span>
+    <img src="/assets/profile.webp" width="40" height="40" alt="${esc(site.displayName || 'Mohamed Gemy')}" decoding="async">
+    <span>${esc(site.displayName || 'Mohamed Gemy')}</span>
   </a>
 </header>`;
 
@@ -324,11 +324,11 @@ ${works.slice(0, 3).map(workCard).join('\n')}
     <div class="avatar-wrap">
       <span class="avatar-glow" aria-hidden="true"></span>
       <span class="avatar-ring" aria-hidden="true"></span>
-      <img class="avatar" src="/assets/profile.webp" width="512" height="512" alt="${esc(site.displayName || site.name)}" fetchpriority="high" decoding="async">
+      <img class="avatar" src="/assets/profile.webp" width="512" height="512" alt="${esc(site.displayName || 'Mohamed Gemy')}" fetchpriority="high" decoding="async">
     </div>
 
     <h1 class="name">
-      <span class="grad-text">${esc(site.displayName || site.name)}</span>
+      <span class="grad-text">${esc(site.displayName || 'Mohamed Gemy')}</span>
       ${badge}
     </h1>
 
