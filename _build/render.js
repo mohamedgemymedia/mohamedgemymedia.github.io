@@ -27,6 +27,26 @@ const waLink = (site, extra) =>
 
 /* ---------- icons ---------- */
 
+/* The one place the platform list lives. The admin imports it, and the work
+   pages and home links render from it, so adding a platform here adds it
+   everywhere. */
+export const PLATFORMS = {
+  youtube: 'يوتيوب',
+  tiktok: 'تيك توك',
+  instagram: 'إنستجرام',
+  facebook: 'فيسبوك',
+  whatsapp: 'واتساب',
+  telegram: 'تليجرام',
+  x: 'إكس',
+  snapchat: 'سناب شات',
+  spotify: 'سبوتيفاي',
+  applemusic: 'آبل ميوزك',
+  soundcloud: 'ساوند كلاود',
+  anghami: 'أنغامي',
+  deezer: 'ديزر',
+  youtubemusic: 'يوتيوب ميوزك',
+};
+
 const BRAND_ICONS = {
   youtube: '<path d="M21.6 7.2a2.8 2.8 0 0 0-2-2C17.9 4.8 12 4.8 12 4.8s-5.9 0-7.6.4a2.8 2.8 0 0 0-2 2A29 29 0 0 0 2 12a29 29 0 0 0 .4 4.8 2.8 2.8 0 0 0 2 2c1.7.4 7.6.4 7.6.4s5.9 0 7.6-.4a2.8 2.8 0 0 0 2-2A29 29 0 0 0 22 12a29 29 0 0 0-.4-4.8z"/><path d="M10 15.2V8.8L15.5 12z" fill="var(--icon-cut)"/>',
   tiktok:
@@ -35,6 +55,24 @@ const BRAND_ICONS = {
     '<path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.7-3.9 1.1 0 2.2.2 2.2.2v2.4h-1.2c-1.2 0-1.6.8-1.6 1.6V12h2.7l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/>',
   whatsapp:
     '<path d="M12 2a9.9 9.9 0 0 0-8.5 15L2 22l5.2-1.4A9.9 9.9 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20zm4.5-5.9c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.2-2.8c-.1-.2 0-.4.1-.5l.7-.8c.1-.2.1-.3 0-.5l-.7-1.7c-.1-.3-.3-.3-.5-.3h-.5c-.2 0-.5.1-.7.4-.3.3-.9 1-.9 2.2s.9 2.5 1 2.7c.1.2 1.7 2.7 4.2 3.7 1.6.6 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/>',
+  instagram:
+    '<path d="M8 3.2h8A4.8 4.8 0 0 1 20.8 8v8a4.8 4.8 0 0 1-4.8 4.8H8A4.8 4.8 0 0 1 3.2 16V8A4.8 4.8 0 0 1 8 3.2z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="3.9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="17.1" cy="6.9" r="1.35"/>',
+  telegram:
+    '<path d="M21.7 4.4L2.9 11.3c-.8.3-.8 1.4.1 1.6l4.3 1.2 1.6 5c.2.8 1.2 1 1.8.4l2.3-2.2 4.3 3.2c.7.5 1.6.1 1.8-.7l3-13.8c.2-.9-.7-1.6-1.4-1.3zM9.4 13.9l8.3-5.2-6.4 6.1-.2 2.9z"/>',
+  x: '<path d="M3 3h4.3l4.5 6.1L16.9 3h4l-6.7 8.5L21.3 21h-4.3l-4.9-6.6L6.4 21H2.4l7.1-9z"/>',
+  snapchat:
+    '<path d="M12 3.4c2.6 0 4.2 1.9 4.2 4.4 0 .9-.1 1.7-.1 2.3.5.2 1-.4 1.5-.2.5.2.4.9-.1 1.3-.4.3-1 .6-1 1.1 0 .5.8 1.4 2 1.9.6.2.5.7-.1.9-.7.2-1.2.2-1.4.6-.1.3 0 .7-.4.8-.5.1-1.2-.3-2-.3-1.4 0-1.7 1.6-3.6 1.6s-2.2-1.6-3.6-1.6c-.8 0-1.5.4-2 .3-.4-.1-.3-.5-.4-.8-.2-.4-.7-.4-1.4-.6-.6-.2-.7-.7-.1-.9 1.2-.5 2-1.4 2-1.9 0-.5-.6-.8-1-1.1-.5-.4-.6-1.1-.1-1.3.5-.2 1 .4 1.5.2 0-.6-.1-1.4-.1-2.3 0-2.5 1.6-4.4 4.2-4.4z"/>',
+  spotify:
+    '<circle cx="12" cy="12" r="9.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.4 9.6c3.2-.8 6.4-.4 9.2 1.1M8 12.6c2.6-.6 5.2-.3 7.6 1M8.6 15.5c2-.5 4-.2 5.9.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>',
+  applemusic:
+    '<path d="M9 18.2V6.6l9-2.2v11.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="6.8" cy="18.2" r="2.6"/><circle cx="15.8" cy="15.8" r="2.6"/>',
+  soundcloud:
+    '<path d="M3 15.6v-3.2M5.5 16.2v-5.4M8 16.6V9.4M10.5 17V8M13 17V7.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.6 17h2.5a3 3 0 0 0 0-6c-.2-2.6-2.2-4.5-4.6-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  anghami:
+    '<path d="M4 16.6c2.6-6.2 5.1-9.2 8-9.2s5.4 3 8 9.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="2.4"/>',
+  deezer: '<path d="M3 17.2h3.8v3H3zM8.2 13.4h3.8v6.8H8.2zM13.4 9.6h3.8v10.6h-3.8zM18.6 5.8H22v14.4h-3.4z"/>',
+  youtubemusic:
+    '<circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 8.8l6 3.2-6 3.2z"/>',
 };
 
 const SERVICE_ICONS = {
@@ -50,6 +88,14 @@ const SERVICE_ICONS = {
 
 const brandIcon = (b) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${BRAND_ICONS[b] || BRAND_ICONS.whatsapp}</svg>`;
+
+const platformsOf = (w) => {
+  if (Array.isArray(w.platforms) && w.platforms.length) return w.platforms.filter((p) => p && p.brand && p.url);
+  const legacy = ['youtube', 'tiktok', 'instagram', 'facebook', 'telegram', 'whatsapp'].filter((b) => w[b]);
+  return legacy.map((b) => ({ brand: b, url: w[b] }));
+};
+
+const platformName = (b) => PLATFORMS[b] || b;
 
 const serviceIcon = (i) =>
   `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${
@@ -193,6 +239,13 @@ const workCard = (w, i) => `<a class="work-card reveal" href="${workUrl(w)}" sty
       <span class="work-body">
         <span class="work-title">${esc(w.title)}</span>
         ${w.caption ? `<span class="work-cap">${esc(w.caption)}</span>` : ''}
+        ${
+          platformsOf(w).length
+            ? `<span class="work-plats">${platformsOf(w)
+                .map((p) => `<span class="plat-chip" data-brand="${esc(p.brand)}">${esc(platformName(p.brand))}</span>`)
+                .join('')}</span>`
+            : ''
+        }
       </span>
     </a>`;
 
@@ -487,8 +540,11 @@ export function renderWorkPage(content, w) {
   const others = works.filter((x) => x.slug !== w.slug).slice(0, 4);
   const out = [];
   if (w.link) out.push(`<a class="pill-btn" href="${esc(w.link)}" target="_blank" rel="noopener">شوف العمل</a>`);
-  if (w.youtube) out.push(`<a class="pill-btn" href="${esc(w.youtube)}" target="_blank" rel="noopener">يوتيوب</a>`);
-  if (w.tiktok) out.push(`<a class="pill-btn" href="${esc(w.tiktok)}" target="_blank" rel="noopener">تيك توك</a>`);
+  for (const p of platformsOf(w))
+    out.push(
+      `<a class="pill-btn plat-btn" data-brand="${esc(p.brand)}" href="${esc(p.url)}" target="_blank" rel="noopener">` +
+        `<span class="plat-dot" aria-hidden="true"></span>شوف على ${esc(platformName(p.brand))}</a>`
+    );
 
   const body = `${topbar(site, '/works/', 'كل الأعمال')}
 

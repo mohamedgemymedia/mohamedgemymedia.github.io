@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE } from '/_build/render.js';
+import { allPages, slugify, BASE, PLATFORMS } from '/_build/render.js';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -305,12 +305,36 @@ function render() {
         'div',
         { class: 'card' },
         h('div', { class: 'card-head' }, h('div', { class: 'card-title' }, l.name || l.brand)),
+        field('المنصة', l.brand, (v) => (l.brand = v), {
+          type: 'select',
+          options: BRANDS.map((b) => ({ value: b, label: PLATFORMS[b] })),
+        }),
         field('الاسم', l.name, (v) => (l.name = v)),
         field('المعرّف الظاهر', l.handle, (v) => (l.handle = v), { dir: 'ltr' }),
         field('اللينك', l.url, (v) => (l.url = v), { dir: 'ltr', type: 'url' })
       )
     );
   });
+  linksSec.append(
+    h(
+      'div',
+      { class: 'row-actions' },
+      h(
+        'button',
+        {
+          class: 'btn sm ghost',
+          onclick: () => {
+            const used = (c.links || []).map((l) => l.brand);
+            const brand = BRANDS.find((b) => !used.includes(b)) || 'instagram';
+            c.links = c.links || [];
+            c.links.push({ brand, name: PLATFORMS[brand], handle: '', url: '' });
+            render();
+          },
+        },
+        '+ ضيف لينك منصة'
+      )
+    )
+  );
   frag.append(linksSec);
 
   frag.append(
@@ -323,6 +347,21 @@ function render() {
   );
 
   app.replaceChildren(frag);
+}
+
+const BRANDS = Object.keys(PLATFORMS);
+
+function platUrl(w, brand) {
+  const hit = (w.platforms || []).find((p) => p.brand === brand);
+  if (hit) return hit.url || '';
+  return w[brand] || '';
+}
+
+function setPlat(w, brand, url) {
+  const clean = url.trim();
+  w.platforms = (w.platforms || []).filter((p) => p.brand !== brand);
+  if (clean) w.platforms.push({ brand, url: clean });
+  delete w[brand]; // migrate the old single-platform fields
 }
 
 function workCard(w, i) {
@@ -368,9 +407,30 @@ function workCard(w, i) {
       type: 'textarea',
       help: 'سيب سطر فاضي بين كل فقرة',
     }),
-    field('لينك العمل', w.link, (v) => (w.link = v), { dir: 'ltr', type: 'url' }),
-    field('لينك يوتيوب', w.youtube, (v) => (w.youtube = v), { dir: 'ltr', type: 'url' }),
-    field('لينك تيك توك', w.tiktok, (v) => (w.tiktok = v), { dir: 'ltr', type: 'url' }),
+    h(
+      'div',
+      { class: 'field' },
+      h('label', {}, 'المنصات — حط لينك العمل جنب كل منصة اتنشر عليها'),
+      h(
+        'div',
+        { class: 'plat-list' },
+        BRANDS.map((b) =>
+          h(
+            'div',
+            { class: 'plat-row', 'data-brand': b },
+            h('span', { class: 'plat-name' }, PLATFORMS[b]),
+            h('input', {
+              type: 'url',
+              dir: 'ltr',
+              placeholder: 'https://',
+              value: platUrl(w, b),
+              oninput: (e) => setPlat(w, b, e.target.value),
+            })
+          )
+        )
+      ),
+      h('p', { class: 'help' }, 'سيب الخانة فاضية لو العمل مش على المنصة دي.')
+    ),
     h(
       'div',
       { class: 'row-actions' },

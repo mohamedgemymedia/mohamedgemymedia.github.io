@@ -1285,3 +1285,68 @@ html[data-theme="light"] .toast {
     display: none;
   }
 }
+
+/* ---------- platforms on works ---------- */
+.work-plats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.plat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line-hi);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.plat-chip::before,
+.plat-dot {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand, var(--p1));
+  display: inline-block;
+}
+.plat-btn {
+  gap: 8px;
+  border-color: color-mix(in srgb, var(--brand, var(--p1)) 45%, transparent);
+}
+.plat-btn:hover {
+  border-color: var(--brand, var(--p1));
+}
+[data-brand="instagram"] {
+  --brand: #e1306c;
+}
+[data-brand="telegram"] {
+  --brand: #229ed9;
+}
+[data-brand="x"] {
+  --brand: #6b7280;
+}
+[data-brand="snapchat"] {
+  --brand: #e5d800;
+}
+[data-brand="spotify"] {
+  --brand: #1db954;
+}
+[data-brand="applemusic"] {
+  --brand: #fa243c;
+}
+[data-brand="soundcloud"] {
+  --brand: #ff5500;
+}
+[data-brand="anghami"] {
+  --brand: #a0207a;
+}
+[data-brand="deezer"] {
+  --brand: #a238ff;
+}
+[data-brand="youtubemusic"] {
+  --brand: #ff0000;
+}
