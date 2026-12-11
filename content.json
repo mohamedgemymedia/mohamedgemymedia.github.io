@@ -110,5 +110,22 @@
       ]
     }
   ],
-  "works": []
+  "works": [
+    {
+      "slug": "test-anghami",
+      "title": "اختبار منصة أنغامي",
+      "caption": "عمل تجريبي على أنغامي.",
+      "image": "",
+      "link": "",
+      "youtube": "",
+      "tiktok": "",
+      "body": [],
+      "platforms": [
+        {
+          "brand": "anghami",
+          "url": "https://play.anghami.com/song/123456"
+        }
+      ]
+    }
+  ]
 }
