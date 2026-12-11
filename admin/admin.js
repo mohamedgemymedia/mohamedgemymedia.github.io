@@ -243,7 +243,8 @@ function render() {
       h(
         'div',
         { class: 'card' },
-        field('الاسم', p.name, (v) => (p.name = v)),
+        field('الاسم', p.name, (v) => (p.name = v), { help: 'الاسم العربي: بيفضل في عنوان الصفحة والميتا والبيانات المنظمة.' }),
+        field('الاسم الظاهر على الموقع', p.displayName || '', (v) => (p.displayName = v), { dir: 'ltr', help: 'ده اللي بيتكتب في الهيرو والفوتر، بالإنجليزي.' }),
         field('الجملة الإنجليزية (تاجلاين)', p.tagline, (v) => (p.tagline = v), { dir: 'ltr' }),
         field('النبذة', p.bio, (v) => (p.bio = v), { type: 'textarea' }),
         field('وصف الموقع لمحركات البحث', p.description, (v) => (p.description = v), { type: 'textarea' }),
@@ -433,6 +434,42 @@ async function shrink(file) {
   return { ext, base64: dataUrl.split(',')[1], preview: dataUrl };
 }
 
+/* ---------- commit (retries once if the branch moved under us) ---------- */
+async function refreshHead() {
+  const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
+  state.head = ref.object.sha;
+  const c = await api(`/repos/${OWNER}/${REPO}/git/commits/${state.head}`);
+  state.tree = c.tree.sha;
+}
+
+async function pushCommit(entries) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const tree = await api(`/repos/${OWNER}/${REPO}/git/trees`, {
+      method: 'POST',
+      body: JSON.stringify({ base_tree: state.tree, tree: entries }),
+    });
+    const commit = await api(`/repos/${OWNER}/${REPO}/git/commits`, {
+      method: 'POST',
+      body: JSON.stringify({ message: 'admin: تحديث المحتوى', tree: tree.sha, parents: [state.head] }),
+    });
+    try {
+      await api(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ sha: commit.sha, force: false }),
+      });
+      state.head = commit.sha;
+      state.tree = tree.sha;
+      return commit;
+    } catch (e) {
+      if (attempt === 0 && (e.status === 409 || e.status === 422)) {
+        await refreshHead();
+        continue;
+      }
+      throw e;
+    }
+  }
+}
+
 /* ---------- save ---------- */
 async function save() {
   const c = state.content;
@@ -482,21 +519,7 @@ async function save() {
     }
 
     setState('بنعمل الكوميت…');
-    const tree = await api(`/repos/${OWNER}/${REPO}/git/trees`, {
-      method: 'POST',
-      body: JSON.stringify({ base_tree: state.tree, tree: entries }),
-    });
-    const commit = await api(`/repos/${OWNER}/${REPO}/git/commits`, {
-      method: 'POST',
-      body: JSON.stringify({ message: 'admin: تحديث المحتوى', tree: tree.sha, parents: [state.head] }),
-    });
-    await api(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ sha: commit.sha, force: false }),
-    });
-
-    state.head = commit.sha;
-    state.tree = tree.sha;
+    await pushCommit(entries);
     pending.clear();
     setState('اتنشر ✓ <b>جيتهاب بيبني الموقع خلال دقيقة تقريبًا</b>');
     toast('تم الحفظ والنشر');

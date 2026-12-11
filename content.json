@@ -1,6 +1,7 @@
 {
   "site": {
     "name": "محمد جيمي",
+    "displayName": "Mohamed Gemy",
     "brand": "MOHAMED GEMY Media",
     "tagline": "Creativity Meets Technology.",
     "bio": "متخصص في المونتاج الاحترافي، صناعة فيديوهات AI، التصميم الجرافيكي، وإدارة وتسويق السوشيال ميديا وتحسين SEO.",
@@ -9,7 +10,8 @@
     "phoneDisplay": "+20 111 015 9221",
     "whatsappText": "السلام عليكم محمد، جاي من موقعك وعايز أطلب خدمة.",
     "ctaNote": "رد في نفس اليوم، ولو مشغول هقولك معادي بالظبط.",
-    "updated": "2026-12-11"
+    "updated": "2026-12-11",
+    "displayName": "Mohamed Gemy"
   },
   "stats": [
     {
