@@ -56,6 +56,12 @@
       "name": "واتساب",
       "handle": "+20 111 015 9221",
       "url": "https://wa.me/201110159221"
+    },
+    {
+      "brand": "instagram",
+      "name": "إنستجرام",
+      "handle": "",
+      "url": ""
     }
   ],
   "services": [
@@ -110,6 +116,33 @@
       ]
     }
   ],
-  "works": [],
-  "profiles": []
+  "works": [
+    {
+      "slug": "work-mxkqhxiy",
+      "title": "هشام الحوت",
+      "caption": "",
+      "image": "/assets/works/عمل-جديد-mxkqijmr.png",
+      "link": "",
+      "tiktok": "",
+      "body": [],
+      "platforms": [
+        {
+          "brand": "youtube",
+          "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
+        }
+      ],
+      "published": "2026-12-12"
+    }
+  ],
+  "profiles": [
+    {
+      "slug": "profile-mxkqi3ea",
+      "name": "بروفايل جديد",
+      "role": "",
+      "bio": [],
+      "photo": "",
+      "links": [],
+      "published": "2026-12-12"
+    }
+  ]
 }
