@@ -1,6 +1,6 @@
 {
   "site": {
-    "name": "هشام الحوت ",
+    "name": "محمد جيمي",
     "displayName": "Mohamed Gemy",
     "brand": "MOHAMED GEMY Media",
     "tagline": "Creativity Meets Technology.",
@@ -26,7 +26,7 @@
       "label": "عميل"
     },
     {
-      "value": 10,
+      "value": 5,
       "prefix": "",
       "suffix": "+",
       "label": "سنين خبرة"
@@ -119,15 +119,15 @@
   "works": [],
   "profiles": [
     {
-      "slug": "profile-mxkqv1l0",
+      "slug": "profile-mxkqi3ea",
       "name": "هشام الحوت ",
       "role": "",
       "bio": [],
-      "photo": "/assets/profiles/بروفايل-جديد-mxkqw8l1.png",
+      "photo": "/assets/profiles/هشام-الحوت-mxkqnrku.jpg",
       "links": [
         {
           "brand": "youtube",
-          "label": "يوتيوب",
+          "label": "",
           "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
         }
       ],
