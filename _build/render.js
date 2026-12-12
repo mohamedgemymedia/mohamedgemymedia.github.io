@@ -23,6 +23,12 @@ export const serviceUrl = (s) => `/services/${s.slug}/`;
 export const workUrl = (w) => `/works/${w.slug}/`;
 export const profileUrl = (p) => `/profiles/${p.slug}/`;
 
+/* only http(s) links are ever rendered; anything else is dropped */
+const safeUrl = (u) => {
+  const v = String(u || '').trim();
+  return /^https?:\/\//i.test(v) ? v : '';
+};
+
 const waLink = (site, extra) =>
   'https://wa.me/' + site.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(extra || site.whatsappText);
 
@@ -91,9 +97,10 @@ const brandIcon = (b) =>
   `<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${BRAND_ICONS[b] || BRAND_ICONS.whatsapp}</svg>`;
 
 const platformsOf = (w) => {
-  if (Array.isArray(w.platforms) && w.platforms.length) return w.platforms.filter((p) => p && p.brand && p.url);
-  const legacy = ['youtube', 'tiktok', 'instagram', 'facebook', 'telegram', 'whatsapp'].filter((b) => w[b]);
-  return legacy.map((b) => ({ brand: b, url: w[b] }));
+  if (Array.isArray(w.platforms) && w.platforms.length)
+    return w.platforms.filter((p) => p && p.brand && safeUrl(p.url)).map((p) => ({ brand: p.brand, url: safeUrl(p.url) }));
+  const legacy = ['youtube', 'tiktok', 'instagram', 'facebook', 'telegram', 'whatsapp'].filter((b) => safeUrl(w[b]));
+  return legacy.map((b) => ({ brand: b, url: safeUrl(w[b]) }));
 };
 
 const platformName = (b) => PLATFORMS[b] || b;
@@ -220,7 +227,7 @@ ${toast}
 
 /* ---------- home ---------- */
 
-const linkCard = (l) => `<a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener" aria-label="${esc(l.name)}، ${esc(l.handle)}" data-brand="${esc(l.brand)}">
+const linkCard = (l) => `<a class="link-card" href="${esc(safeUrl(l.url) || '#')}" target="_blank" rel="noopener" aria-label="${esc(l.name)}، ${esc(l.handle)}" data-brand="${esc(l.brand)}">
       <span class="lc-icon" aria-hidden="true">${brandIcon(l.brand)}</span>
       <span class="lc-text"><span class="lc-name">${esc(l.name)}</span><span class="lc-handle" dir="ltr">${esc(l.handle)}</span></span>
       <span class="lc-arrow" aria-hidden="true">${arrowIcon}</span>
@@ -555,7 +562,7 @@ export function renderWorkPage(content, w) {
   const { site, works = [] } = content;
   const others = works.filter((x) => x.slug !== w.slug).slice(0, 4);
   const out = [];
-  if (w.link) out.push(`<a class="pill-btn" href="${esc(w.link)}" target="_blank" rel="noopener">شوف العمل</a>`);
+  if (safeUrl(w.link)) out.push(`<a class="pill-btn" href="${esc(safeUrl(w.link))}" target="_blank" rel="noopener">شوف العمل</a>`);
   for (const p of platformsOf(w))
     out.push(
       `<a class="pill-btn plat-btn" data-brand="${esc(p.brand)}" href="${esc(p.url)}" target="_blank" rel="noopener">` +
@@ -706,7 +713,7 @@ ${profiles.map(personCard).join('\n')}
 export function renderProfilePage(content, p) {
   const { site, profiles = [] } = content;
   const others = profiles.filter((x) => x.slug !== p.slug).slice(0, 4);
-  const links = (p.links || []).filter((l) => l && l.url);
+  const links = (p.links || []).filter((l) => l && safeUrl(l.url)).map((l) => ({ brand: l.brand, label: l.label, url: safeUrl(l.url) }));
   const body = `${topbar(site, '/profiles/', 'كل البروفايلات')}
 
   <article class="detail detail--person">
