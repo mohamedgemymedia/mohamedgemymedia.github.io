@@ -186,7 +186,6 @@ const footer = (content) => { const site = content.site; const hasProfiles = (co
     <span aria-hidden="true">·</span>
     <a href="https://tiktok.com/@alambogy_" target="_blank" rel="noopener">تيك توك</a>
     ${hasProfiles ? '<span aria-hidden="true">·</span><a href="/profiles/">البروفايلات</a>' : ''}
-    <span aria-hidden="true">·</span><a href="/log/">السجل</a>
   </p>
 </footer>`; };
 
@@ -860,7 +859,6 @@ export function renderSitemap(content) {
     ...works.map((w) => ({ loc: workUrl(w), priority: '0.7', freq: 'monthly' })),
     ...(profiles.length ? [{ loc: '/profiles/', priority: '0.9', freq: 'weekly' }] : []),
     ...profiles.map((p) => ({ loc: profileUrl(p), priority: '0.7', freq: 'monthly' })),
-    { loc: '/log/', priority: '0.6', freq: 'weekly' },
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

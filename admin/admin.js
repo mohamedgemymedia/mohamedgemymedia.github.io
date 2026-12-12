@@ -809,7 +809,12 @@ function openLog() {
       'div',
       { class: 'log-sheet-head' },
       h('h2', {}, 'السجل'),
-      h('button', { class: 'adm-ghost', type: 'button', onclick: close }, 'قفل')
+      h(
+        'div',
+        { class: 'log-sheet-acts' },
+        h('a', { class: 'adm-ghost', href: '/log/', target: '_blank', rel: 'noopener' }, 'صفحة السجل'),
+        h('button', { class: 'adm-ghost', type: 'button', onclick: close }, 'قفل')
+      )
     ),
     rows.length
       ? h(
