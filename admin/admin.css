@@ -553,3 +553,18 @@
 .adm-done .row-actions {
   justify-content: center;
 }
+
+/* Visual profile editor. The actual site runs inside the preview frame. */
+.visual-page { margin-inline: calc(-1 * clamp(14px, 4vw, 22px)); }
+.visual-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:3px 10px 10px; }
+.visual-tools .btn { white-space:nowrap; }
+.visual-frame { display:block; width:100%; height:calc(100dvh - 185px); min-height:380px; border:0; }
+.visual-save { position:sticky; bottom:0; z-index:5; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 14px; background:var(--bg); border-top:1px solid var(--line); }
+.visual-save .btn { flex:none; }
+.visual-state { font-size:11px; color:var(--muted); }
+.visual-dialog { width:min(calc(100% - 28px),480px); max-height:min(78dvh,650px); margin:auto; padding:14px; overflow:auto; border-radius:18px; border:1px solid var(--line-hi); color:var(--ink); background:var(--bg); }
+.visual-dialog::backdrop { background:rgba(5,5,17,.28); }
+.visual-dialog-head { position:sticky; top:-14px; padding:9px 0; display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg); z-index:1; }
+.visual-dialog h2 { font-size:16px; }
+.visual-dialog .card { margin-block:8px; }
+.visual-dialog .field { margin-block:10px; }
