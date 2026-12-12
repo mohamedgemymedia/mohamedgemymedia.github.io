@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate, PROFILE_STATS } from '/_build/render.js?v=23';
+import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate, PROFILE_STATS, renderHome, renderProfilePage } from '/_build/render.js?v=24';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -38,6 +38,7 @@ let pending = new Map(); // image path -> base64
 let route = 'list'; // 'list' | 'profile-new'
 let draft = null; // the profile being created on its own page
 let savedSlug = '';
+let visual = null;
 let publishedPage = null; // check GitHub Pages before handing over a new link
 
 /* ---------- tiny dom helpers ---------- */
@@ -235,12 +236,15 @@ function field(label, value, onInput, opts = {}) {
 }
 
 function render() {
-  if (route === 'profile-new') {
+  if (route === 'profile-new' || route === 'profile-edit' || route === 'home-edit') {
     renderProfileEditor();
     return;
   }
   const c = state.content;
   const frag = document.createDocumentFragment();
+
+  frag.append(h('section', {class: 'adm-sec'}, h('h2', {}, 'صفحتي'),
+    h('button', {class: 'btn sm', type: 'button', onclick: openHomeVisual}, 'عدّل صفحتي على شكل الموقع')));
 
   /* --- works --- */
   const worksSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'الأعمال'));
@@ -535,132 +539,18 @@ function profileOptions(p) {
 }
 
 function profileCard(p, i) {
-  const card = h('div', { class: 'card' });
-  card.append(
-    h(
-      'div',
-      { class: 'card-head' },
-      h('div', {}, h('div', { class: 'card-title' }, p.name || 'بروفايل'), h('div', { class: 'card-sub' }, '/profiles/' + (p.slug || '') + '/')),
-      h('span', { class: 'badge' }, p.photo ? 'بصورة' : 'من غير صورة')
+  return h('div', {class: 'card'},
+    h('div', {class: 'card-head'}, h('div', {}, h('div', {class: 'card-title'}, p.name), h('div', {class: 'card-sub', dir: 'ltr'}, '/profiles/' + p.slug + '/'))),
+    h('div', {class: 'row-actions'},
+      h('button', {class: 'btn sm', type: 'button', onclick: () => openProfileVisual(i)}, 'عدّل الصفحة'),
+      h('a', {class: 'btn sm ghost', href: '/profiles/' + p.slug + '/', target: '_blank', rel: 'noopener'}, 'افتح الصفحة'),
+      h('button', {class: 'btn sm danger', type: 'button', onclick: () => {
+        if (!confirm('تحذف البروفايل ده؟')) return;
+        state.content.profiles.splice(i, 1);
+        render();
+      }}, 'حذف')
     )
   );
-
-  const thumb = h('div', { class: 'thumb', style: p.photo ? `background-image:url('${p.photo}')` : '' });
-  const fileInput = h('input', {
-    type: 'file',
-    accept: 'image/*',
-    onchange: async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
-      try {
-        const out = await shrink(f);
-        const path = '/assets/profiles/' + slugify(p.name || p.slug) + '-' + Date.now().toString(36) + '.' + out.ext;
-        pending.set(path.slice(1), out.base64);
-        p.photo = path;
-        thumb.style.backgroundImage = `url('${out.preview}')`;
-        toast('الصورة اتظبطت، اضغط حفظ');
-      } catch (err) {
-        toast('مشكلة في الصورة: ' + err.message);
-      }
-    },
-  });
-  card.append(
-    h('div', { class: 'field picker' }, thumb, h('div', {}, fileInput, h('p', { class: 'help' }, 'صورة البروفايل، بتتصغّر لوحدها')))
-  );
-
-  card.append(
-    field('الاسم', p.name, (v) => {
-      p.name = v;
-      const sub = card.querySelector('.card-sub');
-      if (sub) sub.textContent = '/profiles/' + (p.slug || '') + '/';
-    }),
-    field('اللينك (slug)', p.slug, (v) => (p.slug = slugify(v)), { dir: 'ltr', help: 'اللينك النهائي: ' + BASE + '/profiles/' + (p.slug || '') + '/' }),
-    field('المسمى أو الوصف القصير', p.role, (v) => (p.role = v)),
-    field('نبذة', (p.bio || []).join('\n\n'), (v) => (p.bio = v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)), {
-      type: 'textarea',
-      help: 'سيب سطر فاضي بين كل فقرة',
-    })
-  );
-
-  const rows = h('div', { class: 'link-rows' });
-  const drawLinks = () => {
-    rows.replaceChildren(
-      ...(p.links || []).map((l, li) =>
-        h(
-          'div',
-          { class: 'link-row' },
-          h(
-            'select',
-            { onchange: (e) => (l.brand = e.target.value) },
-            BRANDS.map((b) => h('option', { value: b, selected: b === l.brand }, PLATFORMS[b]))
-          ),
-          h('input', { type: 'text', value: l.label || '', placeholder: 'الاسم الظاهر (اختياري)', oninput: (e) => (l.label = e.target.value) }),
-          h('input', { type: 'url', dir: 'ltr', value: l.url || '', placeholder: 'https://', oninput: (e) => (l.url = e.target.value) }),
-          h(
-            'button',
-            {
-              class: 'btn sm danger',
-              type: 'button',
-              title: 'امسح اللينك',
-              onclick: () => {
-                p.links.splice(li, 1);
-                drawLinks();
-              },
-            },
-            'مسح'
-          )
-        )
-      )
-    );
-  };
-  drawLinks();
-  card.append(
-    h(
-      'div',
-      { class: 'field' },
-      h('label', {}, 'اللينكات'),
-      rows,
-      h(
-        'div',
-        { class: 'row-actions' },
-        h(
-          'button',
-          {
-            class: 'btn sm ghost',
-            type: 'button',
-            onclick: () => {
-              p.links = p.links || [];
-              p.links.push({ brand: 'youtube', label: '', url: '' });
-              drawLinks();
-            },
-          },
-          '+ ضيف لينك'
-        )
-      )
-    )
-  );
-
-  card.append(profileOptions(p));
-  card.append(
-    h(
-      'div',
-      { class: 'row-actions' },
-      h('a', { class: 'btn sm ghost', href: '/profiles/' + (p.slug || '') + '/', target: '_blank', rel: 'noopener' }, 'معاينة'),
-      h(
-        'button',
-        {
-          class: 'btn sm danger',
-          onclick: () => {
-            if (!confirm('تحذف البروفايل ده؟')) return;
-            state.content.profiles.splice(i, 1);
-            render();
-          },
-        },
-        'حذف'
-      )
-    )
-  );
-  return card;
 }
 
 function serviceCard(s, i) {
@@ -834,13 +724,18 @@ function saveNotice(text, error = false) {
 }
 
 /* ---------- save ---------- */
-async function save(profile = null) {
+async function save(profile = null, editing = null) {
   if (saving) return false;
   if (imageJobs) return toast('استنى الصورة تخلص تجهيز، وبعدها اضغط حفظ.');
   const source = state.content;
   const c = structuredClone(source);
   const keys = Object.fromEntries(slugLists.map((k) => [k, (source[k] || []).map((item) => originalKeys.get(item))]));
-  if (profile) {
+  if (editing?.owner) {
+    for (const key of ['site', 'stats', 'links']) c[key] = structuredClone(editing.owner[key]);
+    c.services = structuredClone(editing.owner.services);
+  }
+  if (profile && editing?.index != null) c.profiles[editing.index] = structuredClone(profile);
+  else if (profile) {
     c.profiles = c.profiles || [];
     c.profiles.push(structuredClone(profile));
     keys.profiles.push(undefined);
@@ -909,7 +804,7 @@ async function save(profile = null) {
       snapshot = await loadSnapshot(snapshot);
       const merged = structuredClone(mergeContent(base.content, c, snapshot.content, keys));
       merged.site.updated = today;
-      const imagePaths = new Set([...(merged.works || []).map((w) => w.image), ...(merged.profiles || []).map((p) => p.photo)]);
+      const imagePaths = new Set([merged.site.photo, ...(merged.works || []).map((w) => w.image), ...(merged.profiles || []).map((p) => p.photo)]);
       const entries = [];
       for (const [path, base64] of pending) {
         if (!imagePaths.has('/' + path)) continue;
@@ -958,6 +853,11 @@ async function save(profile = null) {
           };
           draft = null;
         }
+        if (editing?.owner && visual) {
+          visual.model = structuredClone(merged);
+          visual.previewPhoto = '';
+          visual.dirty = false;
+        }
         render();
         saveNotice('اتنشر ✓');
         if (profile) {
@@ -1000,6 +900,7 @@ const blankProfile = () => ({ slug: '', name: '', role: '', bio: [], photo: '', 
 
 function openNewProfile() {
   draft = blankProfile();
+  visual = {model: draft, owner: false, index: null};
   savedSlug = '';
   publishedPage = null;
   route = 'profile-new';
@@ -1009,8 +910,9 @@ function openNewProfile() {
 }
 
 function leaveEditor(ask) {
-  if (ask && !confirm('تخرج من غير ما تحفظ؟')) return;
+  if (ask && visual?.dirty && !confirm('تخرج من غير ما تحفظ؟')) return;
   draft = null;
+  visual = null;
   savedSlug = '';
   publishedPage = null;
   route = 'list';
@@ -1019,146 +921,223 @@ function leaveEditor(ask) {
   window.scrollTo(0, 0);
 }
 
+function openProfileVisual(index) {
+  const current = state.content.profiles[index];
+  draft = {...structuredClone(current), slugTouched: true};
+  visual = {model: draft, owner: false, index};
+  route = 'profile-edit';
+  savedSlug = '';
+  publishedPage = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
+function openHomeVisual() {
+  visual = {model: structuredClone(state.content), owner: true};
+  route = 'home-edit';
+  savedSlug = '';
+  publishedPage = null;
+  render();
+  window.scrollTo(0, 0);
+}
+
 function renderProfileEditor() {
-  if (savedSlug) {
-    renderProfileSaved();
-    return;
-  }
-  if (!draft) draft = blankProfile();
-  const p = draft;
+  if (savedSlug) return renderProfileSaved();
+  if (!visual) visual = {model: draft || blankProfile(), owner: false, index: null};
+  const active = visual;
+  const {model, owner} = active;
+  const frame = h('iframe', {class: 'visual-frame', title: 'معاينة الصفحة وتعديلها', sandbox: 'allow-scripts'});
+  const dialog = h('dialog', {class: 'visual-dialog', 'aria-labelledby': 'visual-dialog-title'});
+  const status = h('p', {class: 'visual-state', id: 'pubState', role: 'status'}, 'التعديلات مش بتظهر للناس إلا بعد الحفظ.');
+  const tab = (txt, part) => h('button', {class: 'btn sm ghost', type: 'button', onclick: () => openPart(part)}, txt);
+  const bar = h('nav', {class: 'visual-tools', 'aria-label': 'أقسام تعديل الصفحة'},
+    tab('الصورة والاسم', 'identity'), tab('اللينكات', 'links'), tab('الأرقام والخدمات', 'details'),
+    h('button', {class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(true)}, 'رجوع')
+  );
+  const saveButton = h('button', {class: 'btn', id: 'saveDraftBtn', type: 'button', onclick: saveDraft}, 'حفظ ونشر');
+  const visualSave = h('div', {class: 'visual-save'}, status, saveButton);
+  const page = h('section', {class: 'visual-page'}, bar, frame, visualSave, dialog);
+  const channel = crypto.randomUUID();
+  let scrollY = 0;
+  let timer = 0;
+  let partOpen = '';
+  let previewTheme = document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 
-  const slugInput = h('input', {
-    type: 'text',
-    dir: 'ltr',
-    value: p.slug || '',
-    oninput: (e) => {
-      p.slugTouched = true;
-      p.slug = slugify(e.target.value);
-      e.target.value = p.slug;
-      drawSlugHelp();
-    },
-  });
-  const slugHelp = h('p', { class: 'help' });
-  const drawSlugHelp = () => {
-    slugHelp.replaceChildren(
-      document.createTextNode('اللينك النهائي: '),
-      h('span', { dir: 'ltr' }, BASE + '/profiles/' + (p.slug || '…') + '/')
-    );
+  const paint = () => {
+    if (!frame.isConnected) return;
+    const preview = owner ? renderHome({...model, site: {...model.site, photo: active.previewPhoto || model.site.photo}}) : renderProfilePage(state.content, {
+      ...model, name: model.name || 'اسم صاحب الصفحة', slug: slugify(model.slug || model.name || 'preview'),
+      photo: active.previewPhoto || model.photo,
+    });
+    const origin = location.origin;
+    const csp = `default-src 'none'; script-src 'unsafe-inline' ${origin}; style-src 'unsafe-inline' ${origin}; img-src ${origin} data:; font-src ${origin}; connect-src 'none'; form-action 'none'; base-uri 'none'`;
+    const bridge = `<style>.visual-editable{cursor:pointer}.visual-editable:focus-visible,[contenteditable]:focus-visible{outline:2px dashed #a855f7;outline-offset:4px}[contenteditable]{cursor:text}</style><script>
+      (() => {
+        document.documentElement.dataset.theme = ${JSON.stringify(previewTheme)};
+        document.documentElement.classList.add('js');
+        const key = ${JSON.stringify(channel)};
+        const send = (kind, data) => parent.postMessage({key, kind, data}, ${JSON.stringify(origin)});
+        document.querySelector('#themeToggle')?.addEventListener('click', () => queueMicrotask(() => send('theme', document.documentElement.dataset.theme)));
+        const editable = '.hero,.links,.services,.cta,.foot';
+        const part = n => n.matches('.links') ? 'links' : n.matches('.services,.cta') ? 'details' : 'identity';
+        for (const el of document.querySelectorAll(editable)) {
+          el.tabIndex = 0;
+          el.classList.add('visual-editable');
+          el.setAttribute('title', 'اضغط للتعديل');
+          el.addEventListener('keydown', e => {
+            if (e.target === el && (e.key === 'Enter' || e.key === ' ')) {e.preventDefault(); send('edit', part(el));}
+          });
+        }
+        const direct = [[document.querySelector('.hero h1 .grad-text'),'name'], [document.querySelector('.hero > .bio'), 'bio']];
+        for (const [el, field] of direct) {
+          if (!el) continue;
+          const initial = el.textContent;
+          el.setAttribute('contenteditable', 'plaintext-only');
+          el.setAttribute('role', 'textbox');
+          el.setAttribute('aria-label', field === 'name' ? 'عدّل الاسم' : 'عدّل الوصف');
+          el.addEventListener('input', () => send('text', {field, text: el.textContent}));
+          el.addEventListener('keydown', e => {if (e.key === 'Enter') {e.preventDefault(); el.blur();}});
+          el.addEventListener('blur', () => {if (el.textContent !== initial) send('refresh');});
+        }
+        document.addEventListener('click', e => {
+          if (e.target.closest('#themeToggle,[contenteditable]')) return;
+          const el = e.target.closest(editable);
+          if (e.target.closest('a,button') || el) {e.preventDefault(); e.stopImmediatePropagation();}
+          if (el) send('edit', part(el));
+        }, true);
+        addEventListener('load', () => scrollTo(0, ${Number(scrollY) || 0}), {once:true});
+        let queued = false;
+        addEventListener('scroll', () => {
+          if (queued) return;
+          queued = true;
+          requestAnimationFrame(() => {queued = false; send('scroll', scrollY);});
+        }, {passive:true});
+      })();
+    </script>`;
+    frame.srcdoc = preview.replace('<head>', `<head><meta http-equiv="Content-Security-Policy" content="${csp}">`).replace('</body>', bridge + '</body>');
   };
-  drawSlugHelp();
+  const refresh = () => {
+    active.dirty = true;
+    clearTimeout(timer);
+    timer = setTimeout(paint, 250);
+  };
+  const setting = (label, value, fn, opts) => field(label, value, (v) => {fn(v); refresh();}, opts);
+  const textEdit = (obj, key, label, opts) => setting(label, obj[key], (v) => (obj[key] = v), opts);
 
-  const thumb = h('div', { class: 'thumb', style: p.photo ? `background-image:url('${p.photo}')` : '' });
-  const fileInput = h('input', {
-    type: 'file',
-    accept: 'image/*',
-    onchange: async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+  const identity = () => {
+    const upload = h('input', {type: 'file', accept: 'image/*', 'aria-label': 'صورة صاحب الصفحة', onchange: async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
       try {
-        const out = await shrink(f);
-        const path = '/assets/profiles/' + slugify(p.name || p.slug || 'profile') + '-' + Date.now().toString(36) + '.' + out.ext;
+        const out = await shrink(file);
+        if (visual !== active || !frame.isConnected) return;
+        const path = '/assets/profiles/' + slugify((owner ? model.site.name : model.name) || 'profile') + '-' + Date.now().toString(36) + '.' + out.ext;
         pending.set(path.slice(1), out.base64);
-        p.photo = path;
-        thumb.style.backgroundImage = `url('${out.preview}')`;
-        toast('الصورة اتظبطت');
-      } catch (err) {
-        toast('مشكلة في الصورة: ' + err.message);
-      }
-    },
-  });
-
-  const rows = h('div', { class: 'link-rows' });
-  const drawLinks = () => {
-    rows.replaceChildren(
-      ...(p.links || []).map((l, li) =>
-        h(
-          'div',
-          { class: 'link-row' },
-          h(
-            'select',
-            { onchange: (e) => (l.brand = e.target.value) },
-            BRANDS.map((b) => h('option', { value: b, selected: b === l.brand }, PLATFORMS[b]))
-          ),
-          h('input', { type: 'text', value: l.label || '', placeholder: 'الاسم الظاهر (اختياري)', oninput: (e) => (l.label = e.target.value) }),
-          h('input', { type: 'url', dir: 'ltr', value: l.url || '', placeholder: 'https://', oninput: (e) => (l.url = e.target.value) }),
-          h(
-            'button',
-            { class: 'btn sm danger', type: 'button', onclick: () => { p.links.splice(li, 1); drawLinks(); } },
-            'مسح'
-          )
-        )
-      )
-    );
+        (owner ? model.site : model).photo = path;
+        active.previewPhoto = out.preview;
+        refresh();
+      } catch { toast('الصورة ما اترفعتش. جرّب صورة تانية.'); }
+    }});
+    const photoField = h('div', {class: 'field'}, h('label', {}, 'الصورة'), upload);
+    if (owner) {
+      const p = model.site;
+      return [photoField, textEdit(p, 'displayName', 'الاسم الظاهر', {dir: 'ltr'}), textEdit(p, 'name', 'الاسم في عنوان الصفحة'),
+        textEdit(p, 'bio', 'النبذة', {type: 'textarea'}), textEdit(p, 'tagline', 'الجملة تحت النبذة'),
+        textEdit(p, 'description', 'وصف الصفحة لمحركات البحث', {type: 'textarea'})];
+    }
+    const output = h('p', {class: 'help', dir: 'ltr'});
+    const slug = setting('عنوان اللينك', model.slug, (v) => {
+      model.slugTouched = !!v.trim(); model.slug = v.trim() ? slugify(v) : slugify(model.name || ''); updateUrl();
+    }, {dir: 'ltr'});
+    const updateUrl = () => { output.textContent = BASE + '/profiles/' + (model.slug || '…') + '/'; };
+    updateUrl();
+    return [photoField, setting('الاسم', model.name, (v) => {
+      model.name = v;
+      if (!model.slugTouched) {model.slug = v.trim() ? slugify(v) : ''; slug.querySelector('input').value = model.slug; updateUrl();}
+    }), textEdit(model, 'role', 'المسمى أو الوصف القصير'), setting('النبذة', (model.bio || []).join('\n\n'), (v) => {
+      model.bio = v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+    }, {type: 'textarea'}), textEdit(model, 'tagline', 'الجملة تحت النبذة'), slug, output];
   };
-  drawLinks();
 
-  const page = h('section', { class: 'adm-page' });
-  page.append(
-    h(
-      'div',
-      { class: 'adm-page-head' },
-      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(true) }, 'رجوع'),
-      h(
-        'div',
-        {},
-        h('h1', { class: 'adm-page-title' }, 'بروفايل جديد'),
-        h('p', { class: 'adm-page-sub' }, 'املا الاسم والصورة واللينكات. أول ما تحفظ، الصفحة بتتنشر بلينك لوحدها.')
-      )
-    )
-  );
+  const links = () => {
+    const list = model.links || (model.links = []);
+    const rows = h('div', {});
+    const draw = () => rows.replaceChildren(...list.map((l, i) => h('div', {class: 'card'},
+      setting('المنصة', l.brand, (v) => {l.brand = v;}, {type:'select', options: BRANDS.map((b) => ({value:b,label:PLATFORMS[b]}))}),
+      textEdit(l, owner ? 'name' : 'label', 'الاسم الظاهر'),
+      owner ? textEdit(l, 'handle', 'المعرّف الظاهر', {dir:'ltr'}) : null,
+      textEdit(l, 'url', 'اللينك', {type:'url',dir:'ltr'}),
+      h('button', {class:'btn sm danger', type:'button', onclick: () => {list.splice(i,1); draw(); refresh();}}, 'مسح اللينك')
+    )));
+    draw();
+    return [rows, h('button', {class:'btn sm ghost', type:'button', onclick: () => {
+      const brand = BRANDS.find((b) => !list.some((l) => l.brand === b)) || 'youtube';
+      list.push(owner ? {brand, name:PLATFORMS[brand], handle:'', url:''} : {brand, label:'', url:''});
+      draw(); refresh();
+    }}, '+ ضيف لينك')];
+  };
 
-  page.append(
-    h('div', { class: 'field picker' }, thumb, h('div', {}, fileInput, h('p', { class: 'help' }, 'صورة البروفايل، بتتصغّر لوحدها'))),
-    field('الاسم', p.name, (v) => {
-      p.name = v;
-      if (!p.slugTouched) {
-        p.slug = v.trim() ? slugify(v) : '';
-        slugInput.value = p.slug;
-        drawSlugHelp();
+  const details = () => {
+    if (owner) return [
+      ...model.stats.map((s) => h('div', {class: 'card'},
+        textEdit(s, 'label', 'وصف الرقم'), setting('الرقم', String(s.value), (v) => (s.value = Number(v) || 0), {type:'number',dir:'ltr'}),
+        textEdit(s, 'prefix', 'قبل الرقم'), textEdit(s, 'suffix', 'بعد الرقم'))),
+      ...model.services.map((s) => h('div', {class:'card'}, textEdit(s,'title','اسم الخدمة'), textEdit(s,'short','وصف الخدمة', {type:'textarea'}))),
+      textEdit(model.site, 'phone', 'رقم واتساب', {dir:'ltr'}), textEdit(model.site, 'whatsappText', 'رسالة واتساب الجاهزة', {type:'textarea'}),
+      textEdit(model.site, 'ctaNote', 'الجملة تحت زر واتساب')];
+    const block = profileOptions(model);
+    block.open = true;
+    block.addEventListener('input', refresh);
+    block.addEventListener('click', (e) => {if (e.target.closest('button')) refresh();});
+    return [block];
+  };
+
+  function openPart(part) {
+    if (saving || !frame.isConnected || dialog.open) return;
+    partOpen = part;
+    const title = {identity:'الصورة والاسم والنبذة', links:'لينكات الصفحة', details:'الأرقام والخدمات والتواصل'}[part];
+    const fields = {identity, links, details}[part]();
+    dialog.replaceChildren(h('div', {class:'visual-dialog-head'}, h('h2', {id:'visual-dialog-title'}, title),
+      h('button', {class:'btn sm ghost', type:'button', onclick: () => dialog.close()}, 'تم')), ...fields);
+    dialog.showModal();
+  }
+  dialog.addEventListener('close', () => {partOpen = ''; refresh();});
+  const receive = (e) => {
+    if (!frame.isConnected) {window.removeEventListener('message', receive); return;}
+    if (e.source !== frame.contentWindow || e.origin !== 'null' || e.data?.key !== channel) return;
+    if (e.data.kind === 'text' && !saving && typeof e.data.data?.text === 'string') {
+      active.dirty = true;
+      const {field, text} = e.data.data;
+      if (field === 'name') {
+        if (owner) model.site.displayName = text;
+        else {model.name = text; if (!model.slugTouched) model.slug = text.trim() ? slugify(text) : '';}
       }
-    }, { help: 'الاسم زي ما عايز يظهر على الصفحة' }),
-    h('div', { class: 'field' }, h('label', {}, 'اللينك (slug)'), slugInput, slugHelp),
-    field('المسمى أو الوصف القصير', p.role, (v) => (p.role = v)),
-    field('نبذة', (p.bio || []).join('\n\n'), (v) => (p.bio = v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)), {
-      type: 'textarea',
-      help: 'سيب سطر فاضي بين كل فقرة',
-    }),
-    h(
-      'div',
-      { class: 'field' },
-      h('label', {}, 'اللينكات'),
-      rows,
-      h(
-        'div',
-        { class: 'row-actions' },
-        h(
-          'button',
-          { class: 'btn sm ghost', type: 'button', onclick: () => { p.links = p.links || []; p.links.push({ brand: 'youtube', label: '', url: '' }); drawLinks(); } },
-          '+ ضيف لينك'
-        )
-      )
-    )
-  );
-
-  page.append(profileOptions(p));
-  page.append(
-    h('p', { class: 'help', id: 'pubState', role: 'status' }),
-    h(
-      'div',
-      { class: 'adm-savebar' },
-      h('button', { class: 'btn adm-save', id: 'saveDraftBtn', type: 'button', onclick: () => saveDraft() }, 'حفظ ونشر'),
-      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(true) }, 'إلغاء')
-    )
-  );
-
+      if (field === 'bio') {
+        if (owner) model.site.bio = text;
+        else model.role = text;
+      }
+    }
+    if (e.data.kind === 'refresh' && !saving) refresh();
+    if (e.data.kind === 'theme' && ['light','dark'].includes(e.data.data)) previewTheme = e.data.data;
+    if (e.data.kind === 'scroll' && Number.isFinite(e.data.data)) scrollY = e.data.data;
+    if (e.data.kind === 'edit' && !partOpen && ['identity','links','details'].includes(e.data.data)) openPart(e.data.data);
+  };
+  window.addEventListener('message', receive);
+  // Keep listeners scoped to the panel instance, even if the frame never sent a message.
+  const observer = new MutationObserver(() => {
+    if (!frame.isConnected) { observer.disconnect(); window.removeEventListener('message', receive); clearTimeout(timer); }
+  });
   app.replaceChildren(page);
+  observer.observe(app, {childList:true});
+  paint();
 }
 
 async function saveDraft() {
-  if (!draft || saving) return;
-  if (!draft.name.trim()) return toast('اكتب اسم البروفايل الأول');
+  if (saving) return;
+  if (visual?.owner) return save(null, {owner: visual.model});
+  if (!draft || !draft.name.trim()) return toast('اكتب اسم البروفايل الأول');
   const { slugTouched, ...profile } = draft;
-  await save(profile);
+  await save(profile, {index: visual?.index});
 }
 
 async function checkPublishedPage() {
