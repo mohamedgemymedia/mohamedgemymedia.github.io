@@ -25,6 +25,7 @@ const TOKEN_KEY = 'mg-admin-token';
 
 const app = document.getElementById('app');
 const signOutBtn = document.getElementById('signOut');
+const logBtn = document.getElementById('logBtn');
 const toastEl = document.getElementById('toast');
 
 let token = '';
@@ -173,6 +174,7 @@ async function boot() {
     };
     pending = new Map();
     signOutBtn.hidden = false;
+    logBtn.hidden = false;
     render();
   } catch (e) {
     if (e.status === 401) {
@@ -259,24 +261,6 @@ function render() {
   );
   frag.append(profSec);
 
-  /* --- log --- */
-  const logSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'السجل'));
-  const logRows = logEntries(c);
-  if (!logRows.length)
-    logSec.append(h('p', { class: 'adm-empty' }, 'لسه مفيش حاجة منشورة. أول ما تحفظ عمل أو بروفايل هيظهر هنا بتاريخه ولينك صفحته.'));
-  for (const e of logRows) {
-    logSec.append(
-      h(
-        'div',
-        { class: 'card log-card' },
-        h('time', { class: 'log-when' }, fmtDate(e.date) || 'من غير تاريخ'),
-        h('span', { class: 'log-tag' }, e.kindLabel),
-        h('b', { class: 'log-name' }, e.title),
-        h('a', { class: 'btn sm ghost', href: BASE + e.url, target: '_blank', rel: 'noopener' }, 'افتح الصفحة')
-      )
-    );
-  }
-  frag.append(logSec);
 
   /* --- services --- */
   const svcSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'الخدمات'));
@@ -797,6 +781,52 @@ async function save() {
     btn.disabled = false;
   }
 }
+
+/* ---------- log sheet ---------- */
+function openLog() {
+  const rows = logEntries(state.content || {});
+  const overlay = h('div', { class: 'log-sheet' });
+  const onKey = (e) => {
+    if (e.key === 'Escape') close();
+  };
+  const close = () => {
+    overlay.remove();
+    document.removeEventListener('keydown', onKey);
+  };
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) close();
+  });
+  const inner = h(
+    'div',
+    { class: 'log-sheet-inner' },
+    h(
+      'div',
+      { class: 'log-sheet-head' },
+      h('h2', {}, 'السجل'),
+      h('button', { class: 'adm-ghost', type: 'button', onclick: close }, 'قفل')
+    ),
+    rows.length
+      ? h(
+          'div',
+          {},
+          ...rows.map((e) =>
+            h(
+              'div',
+              { class: 'card log-card' },
+              h('time', { class: 'log-when' }, fmtDate(e.date) || 'من غير تاريخ'),
+              h('span', { class: 'log-tag' }, e.kindLabel),
+              h('b', { class: 'log-name' }, e.title),
+              h('a', { class: 'btn sm ghost', href: BASE + e.url, target: '_blank', rel: 'noopener' }, 'افتح الصفحة')
+            )
+          )
+        )
+      : h('p', { class: 'log-sheet-empty' }, 'لسه مفيش حاجة منشورة. أول ما تحفظ عمل أو بروفايل هيظهر هنا بتاريخه ولينك صفحته.')
+  );
+  overlay.append(inner);
+  document.body.append(overlay);
+  document.addEventListener('keydown', onKey);
+}
+logBtn.addEventListener('click', openLog);
 
 /* ---------- start ---------- */
 signOutBtn.addEventListener('click', signOut);

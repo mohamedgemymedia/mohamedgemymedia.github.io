@@ -448,3 +448,50 @@
   font-size: 14px;
   font-weight: 800;
 }
+
+/* لوحة السجل اللي بتفتح من الشريط العلوي */
+.log-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(4, 4, 8, 0.62);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.log-sheet-inner {
+  width: 100%;
+  max-width: 620px;
+  max-height: 82vh;
+  overflow: auto;
+  padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--bg-2);
+}
+.log-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.log-sheet-head h2 {
+  font-size: 15px;
+  font-weight: 800;
+}
+.log-sheet-empty {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--muted-2);
+  padding: 4px 2px 8px;
+}
+.log-sheet .log-card {
+  margin-bottom: 8px;
+}
+.log-sheet .log-card:last-child {
+  margin-bottom: 0;
+}
