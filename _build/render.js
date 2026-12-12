@@ -186,6 +186,7 @@ const footer = (content) => { const site = content.site; const hasProfiles = (co
     <span aria-hidden="true">·</span>
     <a href="https://tiktok.com/@alambogy_" target="_blank" rel="noopener">تيك توك</a>
     ${hasProfiles ? '<span aria-hidden="true">·</span><a href="/profiles/">البروفايلات</a>' : ''}
+    <span aria-hidden="true">·</span><a href="/log/">السجل</a>
   </p>
 </footer>`; };
 
@@ -773,6 +774,79 @@ ${others.map(personCard).join('\n')}
   });
 }
 
+/* ---------- log: publishing record ---------- */
+
+export const fmtDate = (iso) => {
+  const v = String(iso || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return '';
+  const d = new Date(v + 'T00:00:00');
+  if (isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' });
+};
+
+export const logEntries = (content) => {
+  const out = [];
+  for (const w of content.works || [])
+    out.push({ kind: 'work', kindLabel: 'عمل', title: w.title, sub: w.caption || '', url: workUrl(w), date: String(w.published || '').slice(0, 10) });
+  for (const p of content.profiles || [])
+    out.push({ kind: 'profile', kindLabel: 'بروفايل', title: p.name, sub: p.role || '', url: profileUrl(p), date: String(p.published || '').slice(0, 10) });
+  return out.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(a.title).localeCompare(String(b.title), 'ar'));
+};
+
+const logRow = (e) => `<li class="log-item">
+      <time class="log-date" datetime="${esc(e.date)}">${esc(fmtDate(e.date) || 'من غير تاريخ')}</time>
+      <span class="log-kind">${esc(e.kindLabel)}</span>
+      <a class="log-title" href="${esc(e.url)}">${esc(e.title)}</a>
+      ${e.sub ? `<span class="log-sub">${esc(e.sub)}</span>` : ''}
+    </li>`;
+
+export function renderLog(content) {
+  const { site } = content;
+  const entries = logEntries(content);
+  const list = entries.length
+    ? `<ul class="log-list">
+${entries.map(logRow).join('\n')}
+    </ul>`
+    : `<p class="empty">لسه مفيش حاجة منشورة. أول ما تنشر عمل أو بروفايل من لوحة التحكم هيتسجل هنا بتاريخه ولينك صفحته.</p>`;
+
+  const body = `${topbar(site, '/', 'الرئيسية')}
+
+  <article class="page-head">
+    <p class="kicker">السجل</p>
+    <h1 class="page-title">كل اللي اتنشر</h1>
+    <p class="lead">سجل النشر: كل عمل وكل بروفايل، الأحدث الأول، وكل واحد بتاريخه ولينك صفحته.</p>
+  </article>
+
+  ${list}
+
+  ${cta(site)}
+
+  ${footer(content)}`;
+
+  return shell({
+    headHtml: head({
+      site,
+      title: 'السجل | ' + site.name,
+      description: 'سجل النشر على موقع محمد جيمي: كل عمل وكل بروفايل بتاريخ نشره ولينك صفحته.',
+      path: '/log/',
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'السجل',
+        url: BASE + '/log/',
+        inLanguage: 'ar',
+        hasPart: entries.map((e) => ({
+          '@type': e.kind === 'profile' ? 'Person' : 'CreativeWork',
+          name: e.title,
+          url: BASE + e.url,
+          ...(e.date ? { datePublished: e.date } : {}),
+        })),
+      },
+    }),
+    body,
+  });
+}
+
 /* ---------- sitemap ---------- */
 
 export function renderSitemap(content) {
@@ -786,6 +860,7 @@ export function renderSitemap(content) {
     ...works.map((w) => ({ loc: workUrl(w), priority: '0.7', freq: 'monthly' })),
     ...(profiles.length ? [{ loc: '/profiles/', priority: '0.9', freq: 'weekly' }] : []),
     ...profiles.map((p) => ({ loc: profileUrl(p), priority: '0.7', freq: 'monthly' })),
+    { loc: '/log/', priority: '0.6', freq: 'weekly' },
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -810,6 +885,7 @@ export function allPages(content) {
     { path: 'index.html', html: renderHome(content) },
     { path: 'services/index.html', html: renderServicesIndex(content) },
     { path: 'works/index.html', html: renderWorksIndex(content) },
+    { path: 'log/index.html', html: renderLog(content) },
     { path: '404.html', html: render404(content) },
     { path: 'sitemap.xml', html: renderSitemap(content) },
   ];

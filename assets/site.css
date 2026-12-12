@@ -1368,3 +1368,58 @@ html[data-theme="light"] .toast {
 .person-links {
   margin-top: 20px;
 }
+
+/* ---------- 20 log ---------- */
+.log-list {
+  display: grid;
+  gap: 10px;
+}
+.log-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 0.35s var(--ease), border-color 0.35s, background 0.35s;
+}
+.log-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--line-hi);
+  background: var(--card-hi);
+}
+.log-date {
+  font-size: 12px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.log-kind {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--p2);
+  border: 1px solid rgba(168, 85, 247, 0.3);
+  background: rgba(168, 85, 247, 0.12);
+}
+html[data-theme="light"] .log-kind {
+  color: var(--p1);
+}
+.log-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.log-title:hover {
+  color: var(--p2);
+}
+.log-sub {
+  flex: 1 1 100%;
+  font-size: 12.8px;
+  line-height: 1.8;
+  color: var(--muted);
+}

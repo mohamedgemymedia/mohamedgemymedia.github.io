@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS } from '/_build/render.js?v=8';
+import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=10';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -257,6 +257,25 @@ function render() {
     )
   );
   frag.append(profSec);
+
+  /* --- log --- */
+  const logSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'السجل'));
+  const logRows = logEntries(c);
+  if (!logRows.length)
+    logSec.append(h('p', { class: 'adm-empty' }, 'لسه مفيش حاجة منشورة. أول ما تحفظ عمل أو بروفايل هيظهر هنا بتاريخه ولينك صفحته.'));
+  for (const e of logRows) {
+    logSec.append(
+      h(
+        'div',
+        { class: 'card log-card' },
+        h('time', { class: 'log-when' }, fmtDate(e.date) || 'من غير تاريخ'),
+        h('span', { class: 'log-tag' }, e.kindLabel),
+        h('b', { class: 'log-name' }, e.title),
+        h('a', { class: 'btn sm ghost', href: BASE + e.url, target: '_blank', rel: 'noopener' }, 'افتح الصفحة')
+      )
+    );
+  }
+  frag.append(logSec);
 
   /* --- services --- */
   const svcSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'الخدمات'));
@@ -708,6 +727,8 @@ async function pushCommit(entries) {
 /* ---------- save ---------- */
 async function save() {
   const c = state.content;
+  const today = new Date().toISOString().slice(0, 10);
+  for (const it of [...(c.works || []), ...(c.profiles || [])]) if (!it.published) it.published = today;
   const btn = document.getElementById('saveBtn');
   const pubState = document.getElementById('pubState');
   const setState = (txt) => {
