@@ -115,7 +115,7 @@
     {
       "slug": "test-person-1",
       "name": "سارة أحمد",
-      "role": "مصممة جرافيك",
+      "role": "مصممة جرافيك ومونتاج",
       "bio": [
         "مصممة جرافيك بتشتغل على هويات بصرية وأغلفة فيديو. سطر تاني للنبذة."
       ],
@@ -125,11 +125,6 @@
           "brand": "youtube",
           "label": "قناتها على يوتيوب",
           "url": "https://youtube.com/@testperson"
-        },
-        {
-          "brand": "anghami",
-          "label": "أغانيها على أنغامي",
-          "url": "https://play.anghami.com/artist/999"
         }
       ]
     },
