@@ -122,8 +122,11 @@
       "slug": "profile-mxkqi3ea",
       "name": "هشام الحوت ",
       "role": "مدرس عربي",
-      "bio": [],
-      "photo": "/assets/profiles/هشام-الحوت-mxksn0ha.png",
+      "bio": [
+        "مدرس عربي",
+        "فثسشفثعثرjkhdkgkugdwaiu"
+      ],
+      "photo": "/assets/profiles/هشام-الحوت-mxksqb3d.png",
       "links": [
         {
           "brand": "youtube",
