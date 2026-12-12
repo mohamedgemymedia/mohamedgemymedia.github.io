@@ -117,21 +117,5 @@
     }
   ],
   "works": [],
-  "profiles": [
-    {
-      "slug": "profile-mxkqi3ea",
-      "name": "هشام الحوت ",
-      "role": "",
-      "bio": [],
-      "photo": "/assets/profiles/هشام-الحوت-mxkqnrku.jpg",
-      "links": [
-        {
-          "brand": "youtube",
-          "label": "",
-          "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
-        }
-      ],
-      "published": "2026-12-12"
-    }
-  ]
+  "profiles": []
 }
