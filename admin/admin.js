@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=22';
+import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate, PROFILE_STATS } from '/_build/render.js?v=23';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -38,6 +38,7 @@ let pending = new Map(); // image path -> base64
 let route = 'list'; // 'list' | 'profile-new'
 let draft = null; // the profile being created on its own page
 let savedSlug = '';
+let publishedPage = null; // check GitHub Pages before handing over a new link
 
 /* ---------- tiny dom helpers ---------- */
 function h(tag, attrs, ...kids) {
@@ -501,6 +502,38 @@ function workCard(w, i) {
   return card;
 }
 
+function profileOptions(p) {
+  const stats = h('div', { class: 'grid-3' }, PROFILE_STATS.map(({key, label}) =>
+    field(label, p.stats?.[key] === 0 ? '0' : p.stats?.[key], (value) => {
+      const next = {...p.stats};
+      if (value === '') delete next[key];
+      else next[key] = value;
+      if (Object.keys(next).length) p.stats = next;
+      else delete p.stats;
+    }, {type: 'number', dir: 'ltr', inputmode: 'numeric'})
+  ));
+  const rows = h('div', {});
+  const draw = () => rows.replaceChildren(...(p.services || []).map((service, i) => h('div', {class: 'card'},
+    field('اسم الخدمة', service.title, (v) => (service.title = v)),
+    field('وصف الخدمة', service.short, (v) => (service.short = v), {type: 'textarea'}),
+    h('button', {class: 'btn sm danger', type: 'button', onclick: () => { p.services.splice(i, 1); draw(); }}, 'امسح الخدمة')
+  )));
+  draw();
+  return h('details', {class: 'card'},
+    h('summary', {class: 'card-title'}, 'الأرقام والخدمات وتفاصيل الصفحة (اختياري)'),
+    field('الجملة تحت النبذة', p.tagline, (v) => (p.tagline = v)),
+    h('p', {class: 'help'}, 'الأرقام تخص صاحب الصفحة. الخانة اللي تسيبها فاضية مش هتظهر.'),
+    stats,
+    rows,
+    h('button', {class: 'btn sm ghost', type: 'button', onclick: () => {
+      p.services = p.services || [];
+      p.services.push({title: '', short: '', icon: 'spark'});
+      draw();
+    }}, '+ ضيف خدمة'),
+    field('الجملة تحت زر واتساب', p.ctaNote, (v) => (p.ctaNote = v), {help: 'زر التواصل بيظهر بس لو ضفت لينك واتساب لصاحب الصفحة.'})
+  );
+}
+
 function profileCard(p, i) {
   const card = h('div', { class: 'card' });
   card.append(
@@ -607,6 +640,7 @@ function profileCard(p, i) {
     )
   );
 
+  card.append(profileOptions(p));
   card.append(
     h(
       'div',
@@ -833,7 +867,18 @@ async function save(profile = null) {
       item.slug = slugify(item.slug || name);
       if (seen.has(item.slug)) return toast({ services: 'فيه خدمتين بنفس اللينك', profiles: 'فيه بروفايلين بنفس اللينك', works: 'فيه عملين بنفس اللينك' }[group]);
       seen.add(item.slug);
-      if (group === 'profiles') item.links = (item.links || []).filter((l) => l?.url?.trim());
+      if (group === 'profiles') {
+        item.links = (item.links || []).filter((l) => l?.url?.trim());
+        if (item.stats) {
+          for (const {key, label} of PROFILE_STATS) {
+            const raw = item.stats[key];
+            if (raw === undefined) continue;
+            if (String(raw).trim() === '' || !Number.isSafeInteger(Number(raw)) || Number(raw) < 0) return toast(`${label}: اكتب رقم صحيح من صفر وطالع.`);
+            item.stats[key] = Number(raw);
+          }
+        }
+        if (item.services) item.services = item.services.filter((service) => service.title?.trim());
+      }
       if (!original && group !== 'services' && !item.published) item.published = today;
       keep.push(item);
       oldKeys.push(original);
@@ -905,12 +950,20 @@ async function save(profile = null) {
         pending.clear();
         if (profile) {
           savedSlug = slugify(profile.slug || profile.name);
+          publishedPage = {
+            path: '/profiles/' + savedSlug + '/',
+            html: pages.find((page) => page.path === `profiles/${savedSlug}/index.html`)?.html,
+            ready: false,
+            checking: false,
+          };
           draft = null;
         }
         render();
         saveNotice('اتنشر ✓');
-        toast('تم الحفظ والنشر');
-        if (profile) window.scrollTo(0, 0);
+        if (profile) {
+          window.scrollTo(0, 0);
+          void checkPublishedPage();
+        } else toast('تم الحفظ والنشر');
         return true;
       } catch (e) {
         if (e.cause !== 'branch-moved' || attempt > 0) throw e;
@@ -948,6 +1001,7 @@ const blankProfile = () => ({ slug: '', name: '', role: '', bio: [], photo: '', 
 function openNewProfile() {
   draft = blankProfile();
   savedSlug = '';
+  publishedPage = null;
   route = 'profile-new';
   history.replaceState(null, '', location.pathname + '#/profile/new');
   render();
@@ -958,6 +1012,7 @@ function leaveEditor(ask) {
   if (ask && !confirm('تخرج من غير ما تحفظ؟')) return;
   draft = null;
   savedSlug = '';
+  publishedPage = null;
   route = 'list';
   history.replaceState(null, '', location.pathname);
   render();
@@ -1085,6 +1140,7 @@ function renderProfileEditor() {
     )
   );
 
+  page.append(profileOptions(p));
   page.append(
     h('p', { class: 'help', id: 'pubState', role: 'status' }),
     h(
@@ -1105,22 +1161,49 @@ async function saveDraft() {
   await save(profile);
 }
 
+async function checkPublishedPage() {
+  const check = publishedPage;
+  if (!check || check.ready || check.checking) return;
+  check.checking = true;
+  render();
+  // Check the unauthenticated public URL, not the GitHub commit response.
+  for (const delay of [0, 5000, 10000, 15000, 20000, 20000]) {
+    if (delay) await sleep(delay);
+    if (publishedPage !== check) return;
+    try {
+      const response = await fetch(check.path, { cache: 'reload', redirect: 'error', signal: AbortSignal.timeout(6000) });
+      if (response.ok && (await response.text()) === check.html) {
+        check.ready = true;
+        break;
+      }
+    } catch { /* Still building, or temporarily unavailable. */ }
+  }
+  if (publishedPage !== check) return;
+  check.checking = false;
+  render();
+}
+
 function renderProfileSaved() {
-  const url = '/profiles/' + savedSlug + '/';
+  const check = publishedPage;
+  if (!check) return;
+  const ready = check.ready;
   app.replaceChildren(
     h(
       'section',
       { class: 'adm-page' },
       h(
         'div',
-        { class: 'adm-done' },
-        h('h1', { class: 'adm-page-title' }, 'تم النشر ✓'),
-        h('p', { class: 'adm-page-sub' }, 'البروفايل بقى له صفحة لوحده على الموقع:'),
-        h('p', { class: 'adm-done-url', dir: 'ltr' }, BASE + url),
+        { class: 'adm-done', role: 'status' },
+        h('h1', { class: 'adm-page-title' }, ready ? 'تم النشر ✓' : 'اتحفظت، والصفحة لسه بتنشر'),
+        h('p', { class: 'adm-page-sub' }, ready
+          ? 'الصفحة جاهزة وده اللينك اللي تقدر تشاركه:'
+          : check.checking ? 'استنى دقيقة. اللينك هيظهر هنا أول ما الصفحة تفتح.' : 'النشر أخد وقت أطول. مش محتاج تحفظ تاني. اضغط «اتأكد من النشر».'),
+        ready ? h('p', { class: 'adm-done-url', dir: 'ltr' }, BASE + check.path) : null,
         h(
           'div',
           { class: 'row-actions' },
-          h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'افتح الصفحة'),
+          ready ? h('a', { class: 'btn', href: check.path, target: '_blank', rel: 'noopener' }, 'افتح الصفحة') : null,
+          !ready && !check.checking ? h('button', { class: 'btn', type: 'button', onclick: checkPublishedPage }, 'اتأكد من النشر') : null,
           h('button', { class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(false) }, 'رجوع للبروفايلات')
         )
       )
