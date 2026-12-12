@@ -111,22 +111,5 @@
     }
   ],
   "works": [],
-  "profiles": [
-    {
-      "slug": "test-person-1",
-      "name": "سارة أحمد",
-      "role": "مصممة جرافيك ومونتاج",
-      "bio": [
-        "مصممة جرافيك بتشتغل على هويات بصرية وأغلفة فيديو. سطر تاني للنبذة."
-      ],
-      "photo": "/assets/profiles/سارة-أحمد-mxknf14b.jpg",
-      "links": [
-        {
-          "brand": "youtube",
-          "label": "قناتها على يوتيوب",
-          "url": "https://youtube.com/@testperson"
-        }
-      ]
-    }
-  ]
+  "profiles": []
 }
