@@ -212,9 +212,9 @@ const footer = (content) => { const site = content.site; return `<footer class="
   </p>
 </footer>`; };
 
-const cta = (site) => `<section class="cta" aria-labelledby="cta-title">
+const cta = (site, url = waLink(site)) => `<section class="cta" aria-labelledby="cta-title">
   <h2 id="cta-title" class="sr-only">اطلب خدمتك</h2>
-  <a class="cta-btn" href="${waLink(site)}" target="_blank" rel="noopener">
+  <a class="cta-btn" href="${esc(url)}" target="_blank" rel="noopener">
     <span class="cta-glow" aria-hidden="true"></span>
     <svg class="cta-ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${BRAND_ICONS.whatsapp}</svg>
     <span>اطلب خدمتك على واتساب</span>
@@ -230,7 +230,7 @@ const topbar = (site, backHref, backLabel) => `<header class="topbar">
   </a>
 </header>`;
 
-const shell = ({ headHtml, body, mainClass = '' }) => `<!doctype html>
+const shell = ({ headHtml, body, mainClass = '', scriptVersion = '' }) => `<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 ${headHtml}
@@ -243,7 +243,7 @@ ${themeToggle()}
 ${body}
 </main>
 ${toast}
-<script src="/assets/site.js" defer></script>
+<script src="/assets/site.js${scriptVersion}" defer></script>
 </body>
 </html>
 `;
@@ -280,6 +280,60 @@ const workCard = (w, i) => `<a class="work-card reveal" href="${workUrl(w)}" sty
         }
       </span>
     </a>`;
+
+const pageLoader = `<div class="loader" id="loader" aria-hidden="true">
+  <svg class="mono" viewBox="0 0 140 120" width="104" height="90" fill="none" stroke="url(#mgGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <defs><linearGradient id="mgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+    <path class="d d1" d="M12 92V30l24 34 24-34v62"/>
+    <path class="d d2" d="M118 43A26 26 0 1 0 118 79V61H100"/>
+  </svg>
+</div>`;
+
+const pageAvatar = (photo, name) => `<div class="avatar-wrap">
+      <span class="avatar-glow" aria-hidden="true"></span>
+      <span class="avatar-ring" aria-hidden="true"></span>
+      ${photo
+        ? `<img class="avatar" src="${esc(photo)}" width="512" height="512" alt="${esc(name)}" fetchpriority="high" decoding="async">`
+        : `<span class="avatar avatar--empty" aria-hidden="true">${esc(Array.from(name.trim())[0] || '؟')}</span>`}
+    </div>`;
+
+const pageTagline = (text) => `<p class="tagline">
+      <span class="tw-wrap" dir="ltr"><span class="tw" id="tw" data-text="${esc(text)}">${esc(text)}</span><span class="cursor" aria-hidden="true"></span></span>
+    </p>`;
+
+const pageShare = (name) => `<button class="share" id="shareBtn" type="button"${name ? ` data-share-text="${esc(name)}"` : ''}>${shareIcon}<span>مشاركة الموقع</span></button>`;
+
+const pageStats = (stats) => `<ul class="stats">
+${stats
+  .map(
+    (s) =>
+      `      <li><b class="count" dir="ltr" data-count="${Number(s.value)}" data-prefix="${esc(s.prefix || '')}" data-suffix="${esc(
+        s.suffix || ''
+      )}">${esc((s.prefix || '') + s.value + (s.suffix || ''))}</b><span>${esc(s.label)}</span></li>`
+  )
+  .join('\n')}
+    </ul>`;
+
+export const PROFILE_STATS = [
+  { key: 'projects', label: 'مشروع منفّذ', prefix: '+', suffix: '' },
+  { key: 'clients', label: 'عميل', prefix: '+', suffix: '' },
+  { key: 'years', label: 'سنين خبرة', prefix: '', suffix: '+' },
+];
+
+const profileStats = (p) => PROFILE_STATS.flatMap(({key, ...stat}) => {
+  const raw = p.stats?.[key];
+  const value = Number(raw);
+  return raw !== undefined && raw !== null && raw !== '' && Number.isSafeInteger(value) && value >= 0 ? [{...stat, value}] : [];
+});
+
+const profileFooter = (p, links) => `<footer class="foot">
+  <p class="foot-name">${esc(p.name)}</p>
+  ${p.tagline ? `<p class="foot-tag">${esc(p.tagline.replace(/\.$/, ''))}</p>` : ''}
+  <p class="foot-copy">© <span id="year">2026</span> ${esc(p.name)} — كل الحقوق محفوظة</p>
+  ${links.length ? `<p class="foot-links">
+    ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(' <span aria-hidden="true">·</span> ')}
+  </p>` : ''}
+</footer>`;
 
 export function renderHome(content) {
   const { site, stats, links, services, works = [] } = content;
@@ -344,20 +398,10 @@ ${works.slice(0, 3).map(workCard).join('\n')}
 `
     : '';
 
-  const body = `<div class="loader" id="loader" aria-hidden="true">
-  <svg class="mono" viewBox="0 0 140 120" width="104" height="90" fill="none" stroke="url(#mgGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
-    <defs><linearGradient id="mgGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a855f7"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
-    <path class="d d1" d="M12 92V30l24 34 24-34v62"/>
-    <path class="d d2" d="M118 43A26 26 0 1 0 118 79V61H100"/>
-  </svg>
-</div>
+  const body = `${pageLoader}
 
   <header class="hero">
-    <div class="avatar-wrap">
-      <span class="avatar-glow" aria-hidden="true"></span>
-      <span class="avatar-ring" aria-hidden="true"></span>
-      <img class="avatar" src="/assets/profile.webp" width="512" height="512" alt="${esc(site.displayName || 'Mohamed Gemy')}" fetchpriority="high" decoding="async">
-    </div>
+    ${pageAvatar('/assets/profile.webp', site.displayName || 'Mohamed Gemy')}
 
     <h1 class="name">
       <span class="grad-text">${esc(site.displayName || 'Mohamed Gemy')}</span>
@@ -366,11 +410,9 @@ ${works.slice(0, 3).map(workCard).join('\n')}
 
     <p class="bio">${esc(site.bio)}</p>
 
-    <p class="tagline">
-      <span class="tw-wrap" dir="ltr"><span class="tw" id="tw" data-text="${esc(site.tagline)}">${esc(site.tagline)}</span><span class="cursor" aria-hidden="true"></span></span>
-    </p>
+    ${pageTagline(site.tagline)}
 
-    <button class="share" id="shareBtn" type="button">${shareIcon}<span>مشاركة الموقع</span></button>
+    ${pageShare()}
   </header>
 
   <nav class="links" aria-label="حساباتي على السوشيال ميديا">
@@ -380,16 +422,7 @@ ${works.slice(0, 3).map(workCard).join('\n')}
 ${worksBlock}  <section class="services" aria-labelledby="services-title">
     <h2 id="services-title" class="sec-title">الخدمات</h2>
 
-    <ul class="stats">
-${stats
-  .map(
-    (s) =>
-      `      <li><b class="count" dir="ltr" data-count="${Number(s.value)}" data-prefix="${esc(s.prefix || '')}" data-suffix="${esc(
-        s.suffix || ''
-      )}">${esc((s.prefix || '') + s.value + (s.suffix || ''))}</b><span>${esc(s.label)}</span></li>`
-  )
-  .join('\n')}
-    </ul>
+    ${pageStats(stats)}
 
     <ul class="svc-list">
       ${services.map(serviceRow).join('\n      ')}
@@ -719,9 +752,7 @@ ${profiles.map(personCard).join('\n')}
   });
 }
 
-export function renderProfilePage(content, p) {
-  const { site, profiles = [] } = content;
-  const others = profiles.filter((x) => x.slug !== p.slug).slice(0, 4);
+export function renderProfilePage(_content, p) {
   const links = (p.links || [])
     .filter((l) => l && safeUrl(l.url))
     .map((l) => ({
@@ -730,72 +761,65 @@ export function renderProfilePage(content, p) {
       handle: linkHandle(l.url),
       url: safeUrl(l.url),
     }));
-  const initial = (String(p.name || '').trim().charAt(0) || '؟');
+  const stats = profileStats(p);
+  const services = (p.services || []).filter((s) => s?.title?.trim());
+  const whatsapp = links.find((l) => {
+    if (l.brand !== 'whatsapp') return false;
+    try { return /^(?:wa\.me|(?:[a-z]+\.)?whatsapp\.com)$/.test(new URL(l.url).hostname); }
+    catch { return false; }
+  });
+  const description = p.role?.trim() || p.bio?.[0] || p.name;
+  const body = `${pageLoader}
 
-  const body = `${topbar(site, '/profiles/', 'كل البروفايلات')}
-
-  <header class="hero hero--person">
-    <div class="avatar-wrap">
-      <span class="avatar-glow" aria-hidden="true"></span>
-      <span class="avatar-ring" aria-hidden="true"></span>
-      ${
-        p.photo
-          ? `<img class="avatar" src="${esc(p.photo)}" width="512" height="512" alt="${esc(p.name)}" fetchpriority="high" decoding="async">`
-          : `<span class="avatar avatar--empty" aria-hidden="true">${esc(initial)}</span>`
-      }
-    </div>
+  <header class="hero">
+    ${pageAvatar(p.photo, p.name)}
 
     <h1 class="name"><span class="grad-text">${esc(p.name)}</span></h1>
 
     ${p.role ? `<p class="bio">${esc(p.role)}</p>` : ''}
-    ${
-      (p.bio || []).length
-        ? `<div class="prose prose--hero">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`
-        : ''
-    }
+    ${(p.bio || []).length ? `<div class="prose prose--hero">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+    ${p.tagline ? pageTagline(p.tagline) : ''}
+    ${pageShare(p.name)}
   </header>
 
-  ${
-    links.length
-      ? `<nav class="links" aria-label="لينكات ${esc(p.name)}">
+  ${links.length ? `<nav class="links" aria-label="لينكات ${esc(p.name)}">
     ${links.map(linkCard).join('\n    ')}
-  </nav>`
-      : ''
-  }
+  </nav>` : ''}
 
-  ${
-    others.length
-      ? `<section class="related" aria-labelledby="rel-title">
-    <h2 id="rel-title" class="sec-title">بروفايلات تانية</h2>
-    <div class="work-list">
-${others.map(personCard).join('\n')}
-    </div>
-  </section>`
-      : ''
-  }
+  ${stats.length || services.length ? `<section class="services" aria-labelledby="services-title">
+    <h2 id="services-title" class="sec-title">${services.length ? 'الخدمات' : 'الأرقام'}</h2>
+    ${stats.length ? pageStats(stats) : ''}
+    ${services.length ? `<ul class="svc-list">
+      ${services.map((s) => `<li class="svc reveal">
+        <span class="svc-icon" aria-hidden="true">${serviceIcon(s.icon)}</span>
+        <div class="svc-body"><h3>${esc(s.title)}</h3>${s.short ? `<p>${esc(s.short)}</p>` : ''}</div>
+      </li>`).join('\n      ')}
+    </ul>` : ''}
+  </section>` : ''}
 
-  ${cta(site)}
+  ${whatsapp ? cta({ctaNote: p.ctaNote || ''}, whatsapp.url) : ''}
 
-  ${footer(content)}`;
+  ${profileFooter(p, links)}`.replace(/^[ \t]+$/gm, '');
 
   return shell({
     headHtml: head({
-      site,
-      title: `${p.name} | ${site.name}`,
-      description: p.role || (p.bio && p.bio[0]) || p.name,
+      site: {name: p.name, brand: p.name},
+      title: p.name,
+      description,
       path: profileUrl(p),
       image: p.photo || undefined,
       jsonld: {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: p.name,
-        description: p.role || (p.bio && p.bio[0]) || p.name,
+        description,
         url: BASE + profileUrl(p),
-        image: p.photo ? BASE + p.photo : BASE + '/assets/og-image.jpg',
+        ...(p.photo ? {image: BASE + p.photo} : {}),
         sameAs: links.map((l) => l.url),
       },
     }),
     body,
+    scriptVersion: '?v=23',
   });
 }
 
