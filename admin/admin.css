@@ -391,3 +391,35 @@
     grid-template-columns: 78px 1fr;
   }
 }
+
+/* profile links editor */
+.link-rows {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.link-row {
+  display: grid;
+  grid-template-columns: 108px 1fr 1.3fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.link-row select,
+.link-row input {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--line-hi);
+  background: var(--bg-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  width: 100%;
+}
+@media (max-width: 520px) {
+  .link-row {
+    grid-template-columns: 1fr;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--line);
+  }
+}

@@ -21,6 +21,7 @@ export const slugify = (s = '') =>
 
 export const serviceUrl = (s) => `/services/${s.slug}/`;
 export const workUrl = (w) => `/works/${w.slug}/`;
+export const profileUrl = (p) => `/profiles/${p.slug}/`;
 
 const waLink = (site, extra) =>
   'https://wa.me/' + site.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(extra || site.whatsappText);
@@ -167,7 +168,7 @@ const background = `<div class="bg" aria-hidden="true">
 
 const toast = '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
 
-const footer = (site) => `<footer class="foot">
+const footer = (content) => { const site = content.site; const hasProfiles = (content.profiles || []).length > 0; return `<footer class="foot">
   <p class="foot-name">${esc(site.displayName || 'Mohamed Gemy')}</p>
   <p class="foot-tag">${esc(site.tagline.replace(/\.$/, ''))}</p>
   <p class="foot-copy">© <span id="year">2026</span> ${esc(site.displayName || 'Mohamed Gemy')} — كل الحقوق محفوظة</p>
@@ -177,8 +178,9 @@ const footer = (site) => `<footer class="foot">
     <a href="https://youtube.com/@AlamBogy" target="_blank" rel="noopener">يوتيوب</a>
     <span aria-hidden="true">·</span>
     <a href="https://tiktok.com/@alambogy_" target="_blank" rel="noopener">تيك توك</a>
+    ${hasProfiles ? '<span aria-hidden="true">·</span><a href="/profiles/">البروفايلات</a>' : ''}
   </p>
-</footer>`;
+</footer>`; };
 
 const cta = (site) => `<section class="cta" aria-labelledby="cta-title">
   <h2 id="cta-title" class="sr-only">اطلب خدمتك</h2>
@@ -298,6 +300,20 @@ export function renderHome(content) {
     ],
   };
 
+  const profilesBlock = (content.profiles || []).length
+    ? `  <section class="works-home" aria-labelledby="people-title">
+    <div class="sec-head">
+      <h2 id="people-title" class="sec-title">البروفايلات</h2>
+      <a class="sec-more" href="/profiles/">كل البروفايلات ${arrowIcon}</a>
+    </div>
+    <div class="work-list">
+${(content.profiles || []).slice(0, 3).map(personCard).join('\n')}
+    </div>
+  </section>
+
+`
+    : '';
+
   const worksBlock = works.length
     ? `  <section class="works-home" aria-labelledby="works-title">
     <div class="sec-head">
@@ -345,7 +361,7 @@ ${works.slice(0, 3).map(workCard).join('\n')}
     ${links.map(linkCard).join('\n    ')}
   </nav>
 
-${worksBlock}  <section class="services" aria-labelledby="services-title">
+${worksBlock}${profilesBlock}  <section class="services" aria-labelledby="services-title">
     <h2 id="services-title" class="sec-title">الخدمات</h2>
 
     <ul class="stats">
@@ -367,7 +383,7 @@ ${stats
 
   ${cta(site)}
 
-  ${footer(site)}`;
+  ${footer(content)}`;
 
   return shell({
     headHtml: head({
@@ -410,7 +426,7 @@ export function renderServicesIndex(content) {
 
   ${cta(site)}
 
-  ${footer(site)}`;
+  ${footer(content)}`;
 
   return shell({
     headHtml: head({
@@ -469,7 +485,7 @@ ${s.body.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
     </ul>
   </section>
 
-  ${footer(site)}`;
+  ${footer(content)}`;
 
   return shell({
     headHtml: head({
@@ -514,7 +530,7 @@ ${works.map(workCard).join('\n')}
 
   ${cta(site)}
 
-  ${footer(site)}`;
+  ${footer(content)}`;
 
   return shell({
     headHtml: head({
@@ -572,7 +588,7 @@ ${others.map(workCard).join('\n')}
       : ''
   }
 
-  ${footer(site)}`;
+  ${footer(content)}`;
 
   return shell({
     headHtml: head({
@@ -612,7 +628,7 @@ export function render404(content) {
     </div>
   </article>
 
-  ${footer(site)}`;
+  ${footer(content)}`;
 
   return shell({
     headHtml: head({
@@ -626,10 +642,134 @@ export function render404(content) {
   });
 }
 
+/* ---------- profiles ---------- */
+
+const personCard = (p, i) => `<a class="work-card reveal" href="${profileUrl(p)}" style="--i:${i}">
+      <span class="work-thumb">${
+        p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ''
+      }</span>
+      <span class="work-body">
+        <span class="work-title">${esc(p.name)}</span>
+        ${p.role ? `<span class="work-cap">${esc(p.role)}</span>` : ''}
+        ${
+          (p.links || []).length
+            ? `<span class="work-plats">${p.links
+                .slice(0, 5)
+                .map((l) => `<span class="plat-chip" data-brand="${esc(l.brand)}">${esc(platformName(l.brand))}</span>`)
+                .join('')}</span>`
+            : ''
+        }
+      </span>
+    </a>`;
+
+export function renderProfilesIndex(content) {
+  const { site, profiles = [] } = content;
+  const list = profiles.length
+    ? `<div class="work-list">
+${profiles.map(personCard).join('\n')}
+    </div>`
+    : `<p class="empty">مفيش بروفايلات لسه. أول ما يضيف بروفايل من لوحة التحكم هيظهر هنا بصورته ولينكاته.</p>`;
+
+  const body = `${topbar(site, '/', 'الرئيسية')}
+
+  <article class="page-head">
+    <p class="kicker">البروفايلات</p>
+    <h1 class="page-title">ناس بنشتغل معاها</h1>
+    <p class="lead">كل بروفايل بصورة ونبذة ولينكات، وصفحة مستقلة تقدر تشاركها لوحدها.</p>
+  </article>
+
+  ${list}
+
+  ${cta(site)}
+
+  ${footer(content)}`;
+
+  return shell({
+    headHtml: head({
+      site,
+      title: 'البروفايلات | ' + site.name,
+      description: 'بروفايلات: صور ونبذات ولينكات، وكل واحد بصفحة مستقلة.',
+      path: '/profiles/',
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: 'البروفايلات',
+        url: BASE + '/profiles/',
+        inLanguage: 'ar',
+        hasPart: profiles.map((p) => ({ '@type': 'Person', name: p.name, url: BASE + profileUrl(p) })),
+      },
+    }),
+    body,
+  });
+}
+
+export function renderProfilePage(content, p) {
+  const { site, profiles = [] } = content;
+  const others = profiles.filter((x) => x.slug !== p.slug).slice(0, 4);
+  const links = (p.links || []).filter((l) => l && l.url);
+  const body = `${topbar(site, '/profiles/', 'كل البروفايلات')}
+
+  <article class="detail detail--person">
+    <p class="kicker">بروفايل</p>
+    <h1 class="page-title">${esc(p.name)}</h1>
+    ${p.role ? `<p class="lead">${esc(p.role)}</p>` : ''}
+    ${
+      p.photo
+        ? `<figure class="person-photo"><img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async"></figure>`
+        : ''
+    }
+    ${(p.bio || []).length ? `<div class="prose">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
+    ${
+      links.length
+        ? `<div class="work-actions person-links">${links
+            .map(
+              (l) =>
+                `<a class="pill-btn plat-btn" data-brand="${esc(l.brand)}" href="${esc(l.url)}" target="_blank" rel="noopener">` +
+                `<span class="plat-dot" aria-hidden="true"></span>${esc(l.label || platformName(l.brand))}</a>`
+            )
+            .join('')}</div>`
+        : ''
+    }
+  </article>
+
+  ${
+    others.length
+      ? `<section class="related" aria-labelledby="rel-title">
+    <h2 id="rel-title" class="sec-title">بروفايلات تانية</h2>
+    <div class="work-list">
+${others.map(personCard).join('\n')}
+    </div>
+  </section>`
+      : ''
+  }
+
+  ${footer(content)}`;
+
+  return shell({
+    headHtml: head({
+      site,
+      title: `${p.name} | ${site.name}`,
+      description: p.role || (p.bio && p.bio[0]) || p.name,
+      path: profileUrl(p),
+      image: p.photo || undefined,
+      jsonld: {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        name: p.name,
+        description: p.role || (p.bio && p.bio[0]) || p.name,
+        url: BASE + profileUrl(p),
+        image: p.photo ? BASE + p.photo : BASE + '/assets/og-image.jpg',
+        sameAs: links.map((l) => l.url),
+      },
+    }),
+    body,
+  });
+}
+
 /* ---------- sitemap ---------- */
 
 export function renderSitemap(content) {
-  const { site, services, works = [] } = content;
+  const { site, services, works = [], profiles = [] } = content;
   const today = site.updated || new Date().toISOString().slice(0, 10);
   const rows = [
     { loc: '/', priority: '1.0', freq: 'weekly' },
@@ -637,6 +777,8 @@ export function renderSitemap(content) {
     ...services.map((s) => ({ loc: serviceUrl(s), priority: '0.8', freq: 'monthly' })),
     { loc: '/works/', priority: '0.9', freq: 'weekly' },
     ...works.map((w) => ({ loc: workUrl(w), priority: '0.7', freq: 'monthly' })),
+    ...(profiles.length ? [{ loc: '/profiles/', priority: '0.9', freq: 'weekly' }] : []),
+    ...profiles.map((p) => ({ loc: profileUrl(p), priority: '0.7', freq: 'monthly' })),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -666,5 +808,9 @@ export function allPages(content) {
   ];
   for (const s of content.services) pages.push({ path: `services/${s.slug}/index.html`, html: renderServicePage(content, s) });
   for (const w of content.works || []) pages.push({ path: `works/${w.slug}/index.html`, html: renderWorkPage(content, w) });
+  if ((content.profiles || []).length) {
+    pages.push({ path: 'profiles/index.html', html: renderProfilesIndex(content) });
+    for (const p of content.profiles) pages.push({ path: `profiles/${p.slug}/index.html`, html: renderProfilePage(content, p) });
+  }
   return pages;
 }

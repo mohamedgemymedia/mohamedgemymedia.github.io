@@ -1350,3 +1350,21 @@ html[data-theme="light"] .toast {
 [data-brand="youtubemusic"] {
   --brand: #ff0000;
 }
+
+/* ---------- profiles ---------- */
+.person-photo {
+  margin-top: 18px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  max-width: 340px;
+}
+.person-photo img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.person-links {
+  margin-top: 20px;
+}

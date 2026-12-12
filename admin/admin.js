@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS } from '/_build/render.js?v=6';
+import { allPages, slugify, BASE, PLATFORMS } from '/_build/render.js?v=7';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -235,6 +235,29 @@ function render() {
   );
   frag.append(worksSec);
 
+  /* --- profiles --- */
+  const profSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'البروفايلات'));
+  (c.profiles || []).forEach((p, i) => profSec.append(profileCard(p, i)));
+  profSec.append(
+    h(
+      'div',
+      { class: 'row-actions' },
+      h(
+        'button',
+        {
+          class: 'btn sm ghost',
+          onclick: () => {
+            c.profiles = c.profiles || [];
+            c.profiles.push({ slug: 'profile-' + Date.now().toString(36), name: 'بروفايل جديد', role: '', bio: [], photo: '', links: [] });
+            render();
+          },
+        },
+        '+ ضيف بروفايل'
+      )
+    )
+  );
+  frag.append(profSec);
+
   /* --- services --- */
   const svcSec = h('section', { class: 'adm-sec' }, h('h2', {}, 'الخدمات'));
   c.services.forEach((s, i) => svcSec.append(serviceCard(s, i)));
@@ -452,6 +475,134 @@ function workCard(w, i) {
   return card;
 }
 
+function profileCard(p, i) {
+  const card = h('div', { class: 'card' });
+  card.append(
+    h(
+      'div',
+      { class: 'card-head' },
+      h('div', {}, h('div', { class: 'card-title' }, p.name || 'بروفايل'), h('div', { class: 'card-sub' }, '/profiles/' + (p.slug || '') + '/')),
+      h('span', { class: 'badge' }, p.photo ? 'بصورة' : 'من غير صورة')
+    )
+  );
+
+  const thumb = h('div', { class: 'thumb', style: p.photo ? `background-image:url('${p.photo}')` : '' });
+  const fileInput = h('input', {
+    type: 'file',
+    accept: 'image/*',
+    onchange: async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const out = await shrink(f);
+        const path = '/assets/profiles/' + slugify(p.name || p.slug) + '-' + Date.now().toString(36) + '.' + out.ext;
+        pending.set(path.slice(1), out.base64);
+        p.photo = path;
+        thumb.style.backgroundImage = `url('${out.preview}')`;
+        toast('الصورة اتظبطت، اضغط حفظ');
+      } catch (err) {
+        toast('مشكلة في الصورة: ' + err.message);
+      }
+    },
+  });
+  card.append(
+    h('div', { class: 'field picker' }, thumb, h('div', {}, fileInput, h('p', { class: 'help' }, 'صورة البروفايل، بتتصغّر لوحدها')))
+  );
+
+  card.append(
+    field('الاسم', p.name, (v) => {
+      p.name = v;
+      const sub = card.querySelector('.card-sub');
+      if (sub) sub.textContent = '/profiles/' + (p.slug || '') + '/';
+    }),
+    field('اللينك (slug)', p.slug, (v) => (p.slug = slugify(v)), { dir: 'ltr', help: 'اللينك النهائي: ' + BASE + '/profiles/' + (p.slug || '') + '/' }),
+    field('المسمى أو الوصف القصير', p.role, (v) => (p.role = v)),
+    field('نبذة', (p.bio || []).join('\n\n'), (v) => (p.bio = v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)), {
+      type: 'textarea',
+      help: 'سيب سطر فاضي بين كل فقرة',
+    })
+  );
+
+  const rows = h('div', { class: 'link-rows' });
+  const drawLinks = () => {
+    rows.replaceChildren(
+      ...(p.links || []).map((l, li) =>
+        h(
+          'div',
+          { class: 'link-row' },
+          h(
+            'select',
+            { onchange: (e) => (l.brand = e.target.value) },
+            BRANDS.map((b) => h('option', { value: b, selected: b === l.brand }, PLATFORMS[b]))
+          ),
+          h('input', { type: 'text', value: l.label || '', placeholder: 'الاسم الظاهر (اختياري)', oninput: (e) => (l.label = e.target.value) }),
+          h('input', { type: 'url', dir: 'ltr', value: l.url || '', placeholder: 'https://', oninput: (e) => (l.url = e.target.value) }),
+          h(
+            'button',
+            {
+              class: 'btn sm danger',
+              type: 'button',
+              title: 'امسح اللينك',
+              onclick: () => {
+                p.links.splice(li, 1);
+                drawLinks();
+              },
+            },
+            'مسح'
+          )
+        )
+      )
+    );
+  };
+  drawLinks();
+  card.append(
+    h(
+      'div',
+      { class: 'field' },
+      h('label', {}, 'اللينكات'),
+      rows,
+      h(
+        'div',
+        { class: 'row-actions' },
+        h(
+          'button',
+          {
+            class: 'btn sm ghost',
+            type: 'button',
+            onclick: () => {
+              p.links = p.links || [];
+              p.links.push({ brand: 'youtube', label: '', url: '' });
+              drawLinks();
+            },
+          },
+          '+ ضيف لينك'
+        )
+      )
+    )
+  );
+
+  card.append(
+    h(
+      'div',
+      { class: 'row-actions' },
+      h('a', { class: 'btn sm ghost', href: '/profiles/' + (p.slug || '') + '/', target: '_blank', rel: 'noopener' }, 'معاينة'),
+      h(
+        'button',
+        {
+          class: 'btn sm danger',
+          onclick: () => {
+            if (!confirm('تحذف البروفايل ده؟')) return;
+            state.content.profiles.splice(i, 1);
+            render();
+          },
+        },
+        'حذف'
+      )
+    )
+  );
+  return card;
+}
+
 function serviceCard(s, i) {
   const card = h('div', { class: 'card' });
   card.append(
@@ -571,6 +722,13 @@ async function save() {
     seen.add('s:' + s.slug);
     if (!s.title.trim()) return toast('خدمة من غير عنوان');
   }
+  for (const p of c.profiles || []) {
+    p.slug = slugify(p.slug || p.name);
+    if (seen.has('p:' + p.slug)) return toast('فيه بروفايلين بنفس اللينك');
+    seen.add('p:' + p.slug);
+    if (!p.name.trim()) return toast('بروفايل من غير اسم');
+    p.links = (p.links || []).filter((l) => l && l.url && l.url.trim());
+  }
   for (const w of c.works || []) {
     w.slug = slugify(w.slug || w.title);
     if (seen.has('w:' + w.slug)) return toast('فيه عملين بنفس اللينك');
@@ -599,7 +757,7 @@ async function save() {
     // remove pages that no longer exist
     const wanted = new Set(pages.map((p) => p.path));
     for (const p of state.treePaths) {
-      if (/^(services|works)\/.+\/index\.html$/.test(p) && !wanted.has(p)) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
+      if (/^(services|works|profiles)\/(.+\/)?index\.html$/.test(p) && !wanted.has(p)) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
     }
 
     setState('بنعمل الكوميت…');
