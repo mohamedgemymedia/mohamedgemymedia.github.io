@@ -495,3 +495,61 @@
 .log-sheet .log-card:last-child {
   margin-bottom: 0;
 }
+
+/* ---------- a page of its own: new profile ---------- */
+.adm-page {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 6px 0 90px;
+}
+.adm-page-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.adm-page-title {
+  font-size: 22px;
+  font-weight: 900;
+  margin: 0 0 4px;
+}
+.adm-page-sub {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.8;
+  color: var(--muted, #9aa0b4);
+}
+.adm-savebar {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 20, 0.82);
+  backdrop-filter: blur(14px);
+}
+.adm-save {
+  flex: 1;
+  font-size: 16px;
+  padding: 14px 18px;
+}
+.adm-done {
+  text-align: center;
+  padding: 26px 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 20, 0.7);
+}
+.adm-done-url {
+  margin: 10px auto 18px;
+  font-size: 13px;
+  color: #22d3ee;
+  word-break: break-all;
+}
+.adm-done .row-actions {
+  justify-content: center;
+}
