@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=19';
+import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=21';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -758,7 +758,7 @@ async function save() {
   }
   c.site.updated = new Date().toISOString().slice(0, 10);
 
-  btn.disabled = true;
+  if (btn) btn.disabled = true;
   try {
     setState('بنرفع الصور…');
     const entries = [];
@@ -799,7 +799,7 @@ async function save() {
     setState('مشكلة: ' + e.message);
     toast('الحفظ فشل: ' + e.message);
   } finally {
-    btn.disabled = false;
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -846,7 +846,10 @@ function renderProfileEditor() {
   });
   const slugHelp = h('p', { class: 'help' });
   const drawSlugHelp = () => {
-    slugHelp.textContent = 'اللينك النهائي: ' + BASE + '/profiles/' + (p.slug || '…') + '/';
+    slugHelp.replaceChildren(
+      document.createTextNode('اللينك النهائي: '),
+      h('span', { dir: 'ltr' }, BASE + '/profiles/' + (p.slug || '…') + '/')
+    );
   };
   drawSlugHelp();
 
