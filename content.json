@@ -116,32 +116,21 @@
       ]
     }
   ],
-  "works": [
-    {
-      "slug": "work-mxkqhxiy",
-      "title": "هشام الحوت",
-      "caption": "",
-      "image": "/assets/works/هشام-الحوت-mxkqk0nw.png",
-      "link": "",
-      "tiktok": "",
-      "body": [],
-      "platforms": [
-        {
-          "brand": "youtube",
-          "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
-        }
-      ],
-      "published": "2026-12-12"
-    }
-  ],
+  "works": [],
   "profiles": [
     {
       "slug": "profile-mxkqi3ea",
-      "name": "بروفايل جديد",
+      "name": "هشام الحوت ",
       "role": "",
       "bio": [],
-      "photo": "",
-      "links": [],
+      "photo": "/assets/profiles/بروفايل-جديد-mxkqm5q5.png",
+      "links": [
+        {
+          "brand": "youtube",
+          "label": "",
+          "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
+        }
+      ],
       "published": "2026-12-12"
     }
   ]
