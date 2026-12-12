@@ -750,6 +750,8 @@ ${others.map(personCard).join('\n')}
       : ''
   }
 
+  ${cta(site)}
+
   ${footer(content)}`;
 
   return shell({
