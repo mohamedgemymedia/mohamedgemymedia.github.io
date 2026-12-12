@@ -12,58 +12,6 @@
     "ctaNote": "رد في نفس اليوم، ولو مشغول هقولك معادي بالظبط.",
     "updated": "2026-12-12"
   },
-  "stats": [
-    {
-      "value": 100,
-      "prefix": "+",
-      "suffix": "",
-      "label": "مشروع منفّذ"
-    },
-    {
-      "value": 50,
-      "prefix": "+",
-      "suffix": "",
-      "label": "عميل"
-    },
-    {
-      "value": 5,
-      "prefix": "",
-      "suffix": "+",
-      "label": "سنين خبرة"
-    }
-  ],
-  "links": [
-    {
-      "brand": "youtube",
-      "name": "يوتيوب",
-      "handle": "@AlamBogy",
-      "url": "https://youtube.com/@AlamBogy"
-    },
-    {
-      "brand": "tiktok",
-      "name": "تيك توك",
-      "handle": "@alambogy_",
-      "url": "https://tiktok.com/@alambogy_"
-    },
-    {
-      "brand": "facebook",
-      "name": "فيسبوك",
-      "handle": "",
-      "url": ""
-    },
-    {
-      "brand": "whatsapp",
-      "name": "واتساب",
-      "handle": "+20 111 015 9221",
-      "url": "https://wa.me/201110159221"
-    },
-    {
-      "brand": "instagram",
-      "name": "إنستجرام",
-      "handle": "",
-      "url": ""
-    }
-  ],
   "services": [
     {
       "slug": "montage",
@@ -119,30 +67,7 @@
   "works": [],
   "profiles": [
     {
-      "slug": "profile-mxkqi3ea",
-      "name": "هشام الحوت ",
-      "role": "مدرس عربي",
-      "bio": [
-        "مدرس عربي",
-        "فثسشفثعثرjkhdkgkugdwaiu"
-      ],
-      "photo": "/assets/profiles/هشام-الحوت-mxksqb3d.png",
-      "links": [
-        {
-          "brand": "youtube",
-          "label": "يوتيوب",
-          "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
-        },
-        {
-          "brand": "whatsapp",
-          "label": "الوتساب ",
-          "url": "⁦https://wa.me/201273901734⁩"
-        }
-      ],
-      "published": "2026-12-12"
-    },
-    {
-      "slug": "hehamelhot",
+      "slug": "itemhe",
       "name": "هشام الحوت",
       "role": "مستر عربي ",
       "bio": [
@@ -152,16 +77,67 @@
         "رسالتنا:\nتبسيط اللغة العربية، وتقديم تعليم فعّال يجمع بين الجودة والابتكار وسهولة الوصول إلى المعلومة.",
         "مستر عربي – لغتك العربية.. طريقك للتميز."
       ],
-      "photo": "/assets/profiles/profile-mxkt0i3h.png",
+      "photo": "/assets/profiles/profile-mxkt5cd5.png",
       "links": [
         {
-          "brand": "whatsapp",
+          "brand": "youtube",
           "label": "",
-          "url": "https://api.whatsapp.com/send/?phone=20123901734"
+          "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
         }
       ],
-      "slugTouched": true,
       "published": "2026-12-12"
+    }
+  ],
+  "stats": [
+    {
+      "value": 100,
+      "prefix": "+",
+      "suffix": "",
+      "label": "مشروع منفّذ"
+    },
+    {
+      "value": 50,
+      "prefix": "+",
+      "suffix": "",
+      "label": "عميل"
+    },
+    {
+      "value": 5,
+      "prefix": "",
+      "suffix": "+",
+      "label": "سنين خبرة"
+    }
+  ],
+  "links": [
+    {
+      "brand": "youtube",
+      "name": "يوتيوب",
+      "handle": "@AlamBogy",
+      "url": "https://youtube.com/@AlamBogy"
+    },
+    {
+      "brand": "tiktok",
+      "name": "تيك توك",
+      "handle": "@alambogy_",
+      "url": "https://tiktok.com/@alambogy_"
+    },
+    {
+      "brand": "facebook",
+      "name": "فيسبوك",
+      "handle": "",
+      "url": ""
+    },
+    {
+      "brand": "whatsapp",
+      "name": "واتساب",
+      "handle": "+20 111 015 9221",
+      "url": "https://wa.me/201110159221"
+    },
+    {
+      "brand": "instagram",
+      "name": "إنستجرام",
+      "handle": "",
+      "url": ""
     }
   ]
 }
