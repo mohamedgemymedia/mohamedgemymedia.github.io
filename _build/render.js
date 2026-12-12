@@ -31,14 +31,22 @@ const safeUrl = (u) => {
 
 /* a readable handle for a link, shown under the platform name like the home cards */
 export const linkHandle = (u = '') => {
+  const isChannelId = (value) => /^UC[A-Za-z0-9_-]{22}$/.test(value);
+  const value = String(u).trim();
+  if (isChannelId(value)) return '';
   try {
-    const url = new URL(String(u));
-    const host = url.hostname.replace(/^www\./, '');
+    const url = new URL(value);
+    const host = url.hostname.replace(/^www\./, '').replace(/\.$/, '');
+    const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+    const isYouTube = /(?:^|\.)youtube\.com$/.test(host);
+    if (host === 'studio.youtube.com' ||
+        (isYouTube && parts[0]?.toLowerCase() === 'channel') ||
+        parts.some(isChannelId)) return '';
     if (/(^|\.)wa\.me$/.test(host) || /whatsapp/.test(host)) {
       const num = url.pathname.replace(/\D/g, '');
       return num ? '+' + num : host;
     }
-    const seg = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+    const seg = parts.at(-1);
     return seg || host;
   } catch {
     return '';
@@ -242,9 +250,9 @@ ${toast}
 
 /* ---------- home ---------- */
 
-const linkCard = (l) => `<a class="link-card" href="${esc(safeUrl(l.url) || '#')}" target="_blank" rel="noopener" aria-label="${esc(l.name)}، ${esc(l.handle)}" data-brand="${esc(l.brand)}">
+const linkCard = (l) => `<a class="link-card" href="${esc(safeUrl(l.url) || '#')}" target="_blank" rel="noopener" aria-label="${esc(l.name)}${l.handle ? `، ${esc(l.handle)}` : ''}" data-brand="${esc(l.brand)}">
       <span class="lc-icon" aria-hidden="true">${brandIcon(l.brand)}</span>
-      <span class="lc-text"><span class="lc-name">${esc(l.name)}</span><span class="lc-handle" dir="ltr">${esc(l.handle)}</span></span>
+      <span class="lc-text"><span class="lc-name">${esc(l.name)}</span>${l.handle ? `<span class="lc-handle" dir="ltr">${esc(l.handle)}</span>` : ''}</span>
       <span class="lc-arrow" aria-hidden="true">${arrowIcon}</span>
     </a>`;
 
