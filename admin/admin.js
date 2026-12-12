@@ -714,6 +714,18 @@ async function save() {
   const c = state.content;
   const today = new Date().toISOString().slice(0, 10);
   for (const it of [...(c.works || []), ...(c.profiles || [])]) if (!it.published) it.published = today;
+
+  // أي بروفايل أو عمل اتفتح واتقفل من غير ما يتكتب فيه حاجة بيتشال قبل الحفظ
+  c.profiles = (c.profiles || []).filter((p) => {
+    const links = (p.links || []).filter((l) => l && l.url && l.url.trim());
+    const bio = (p.bio || []).filter((x) => x && x.trim());
+    return !((!p.name || !p.name.trim() || p.name.trim() === 'بروفايل جديد') && !links.length && !bio.length && !(p.role || '').trim() && !p.photo);
+  });
+  c.works = (c.works || []).filter((w) => {
+    const plats = (w.platforms || []).filter((x) => x && x.url && x.url.trim());
+    const body = (w.body || []).filter((x) => x && x.trim());
+    return !((!w.title || !w.title.trim() || w.title.trim() === 'عمل جديد') && !plats.length && !body.length && !(w.caption || '').trim() && !w.image && !(w.link || '').trim());
+  });
   const btn = document.getElementById('saveBtn');
   const pubState = document.getElementById('pubState');
   const setState = (txt) => {
