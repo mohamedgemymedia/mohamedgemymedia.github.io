@@ -10,7 +10,7 @@
     "phoneDisplay": "+20 111 015 9221",
     "whatsappText": "السلام عليكم محمد، جاي من موقعك وعايز أطلب خدمة.",
     "ctaNote": "رد في نفس اليوم، ولو مشغول هقولك معادي بالظبط.",
-    "updated": "2026-12-11"
+    "updated": "2026-12-12"
   },
   "stats": [
     {
@@ -110,5 +110,36 @@
       ]
     }
   ],
-  "works": []
+  "works": [],
+  "profiles": [
+    {
+      "slug": "test-person-1",
+      "name": "سارة أحمد",
+      "role": "مصممة جرافيك",
+      "bio": [
+        "مصممة جرافيك بتشتغل على هويات بصرية وأغلفة فيديو. سطر تاني للنبذة."
+      ],
+      "photo": "/assets/profiles/سارة-أحمد-mxknf14b.jpg",
+      "links": [
+        {
+          "brand": "youtube",
+          "label": "قناتها على يوتيوب",
+          "url": "https://youtube.com/@testperson"
+        },
+        {
+          "brand": "anghami",
+          "label": "أغانيها على أنغامي",
+          "url": "https://play.anghami.com/artist/999"
+        }
+      ]
+    },
+    {
+      "slug": "test-person-2",
+      "name": "كريم مصطفى",
+      "role": "مونتير",
+      "bio": [],
+      "photo": "",
+      "links": []
+    }
+  ]
 }
