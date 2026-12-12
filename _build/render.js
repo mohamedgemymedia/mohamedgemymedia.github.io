@@ -175,7 +175,7 @@ const background = `<div class="bg" aria-hidden="true">
 
 const toast = '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
 
-const footer = (content) => { const site = content.site; const hasProfiles = (content.profiles || []).length > 0; return `<footer class="foot">
+const footer = (content) => { const site = content.site; return `<footer class="foot">
   <p class="foot-name">${esc(site.displayName || 'Mohamed Gemy')}</p>
   <p class="foot-tag">${esc(site.tagline.replace(/\.$/, ''))}</p>
   <p class="foot-copy">© <span id="year">2026</span> ${esc(site.displayName || 'Mohamed Gemy')} — كل الحقوق محفوظة</p>
@@ -185,7 +185,6 @@ const footer = (content) => { const site = content.site; const hasProfiles = (co
     <a href="https://youtube.com/@AlamBogy" target="_blank" rel="noopener">يوتيوب</a>
     <span aria-hidden="true">·</span>
     <a href="https://tiktok.com/@alambogy_" target="_blank" rel="noopener">تيك توك</a>
-    ${hasProfiles ? '<span aria-hidden="true">·</span><a href="/profiles/">البروفايلات</a>' : ''}
   </p>
 </footer>`; };
 
