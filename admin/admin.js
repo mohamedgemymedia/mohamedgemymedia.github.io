@@ -761,11 +761,13 @@ async function save() {
     }
 
     setState('بنعمل الكوميت…');
-    await pushCommit(entries);
+    const commit = await pushCommit(entries);
     pending.clear();
     setState('اتنشر ✓ — جيتهاب بيبني الموقع خلال دقيقة تقريبًا');
     toast('تم الحفظ والنشر');
-    setTimeout(() => boot(), 1200);
+    const t = await api('/repos/'+OWNER+'/'+REPO+'/git/trees/'+commit.tree.sha+'?recursive=1');
+    state.treePaths = (t.tree || []).filter((x) => x.type === 'blob').map((x) => x.path);
+    render();
   } catch (e) {
     setState('مشكلة: ' + e.message);
     toast('الحفظ فشل: ' + e.message);
