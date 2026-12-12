@@ -307,20 +307,6 @@ export function renderHome(content) {
     ],
   };
 
-  const profilesBlock = (content.profiles || []).length
-    ? `  <section class="works-home" aria-labelledby="people-title">
-    <div class="sec-head">
-      <h2 id="people-title" class="sec-title">البروفايلات</h2>
-      <a class="sec-more" href="/profiles/">كل البروفايلات ${arrowIcon}</a>
-    </div>
-    <div class="work-list">
-${(content.profiles || []).slice(0, 3).map(personCard).join('\n')}
-    </div>
-  </section>
-
-`
-    : '';
-
   const worksBlock = works.length
     ? `  <section class="works-home" aria-labelledby="works-title">
     <div class="sec-head">
@@ -368,7 +354,7 @@ ${works.slice(0, 3).map(workCard).join('\n')}
     ${links.map(linkCard).join('\n    ')}
   </nav>
 
-${worksBlock}${profilesBlock}  <section class="services" aria-labelledby="services-title">
+${worksBlock}  <section class="services" aria-labelledby="services-title">
     <h2 id="services-title" class="sec-title">الخدمات</h2>
 
     <ul class="stats">
