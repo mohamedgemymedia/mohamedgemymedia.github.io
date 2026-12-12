@@ -48,8 +48,8 @@
     {
       "brand": "facebook",
       "name": "فيسبوك",
-      "handle": "Mohamed Gemy",
-      "url": "https://www.facebook.com/people/Mohamed-Gemy/61569143671916/"
+      "handle": "",
+      "url": ""
     },
     {
       "brand": "whatsapp",
@@ -127,7 +127,7 @@
       "links": [
         {
           "brand": "youtube",
-          "label": "",
+          "label": "يوتيوب",
           "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
         }
       ],
