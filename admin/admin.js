@@ -164,11 +164,14 @@ async function boot() {
     const head = ref.object.sha;
     const commit = await api(`/repos/${OWNER}/${REPO}/git/commits/${head}`);
     const tree = await api(`/repos/${OWNER}/${REPO}/git/trees/${commit.tree.sha}?recursive=1`);
-    const file = await api(`/repos/${OWNER}/${REPO}/contents/content.json?ref=${BRANCH}`);
-    const json = JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\s/g, '')))));
+    const entry = (tree.tree || []).find((t) => t.path === 'content.json');
+    if (!entry) throw new Error('مفيش content.json في المستودع.');
+    const blob = await api(`/repos/${OWNER}/${REPO}/git/blobs/${entry.sha}`);
+    const json = JSON.parse(decodeURIComponent(escape(atob(blob.content.replace(/\s/g, '')))));
     state = {
       head,
       tree: commit.tree.sha,
+      contentSha: entry.sha,
       content: json,
       treePaths: (tree.tree || []).filter((t) => t.type === 'blob').map((t) => t.path),
     };
@@ -682,31 +685,28 @@ async function refreshHead() {
 }
 
 async function pushCommit(entries) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const tree = await api(`/repos/${OWNER}/${REPO}/git/trees`, {
-      method: 'POST',
-      body: JSON.stringify({ base_tree: state.tree, tree: entries }),
-    });
-    const commit = await api(`/repos/${OWNER}/${REPO}/git/commits`, {
-      method: 'POST',
-      body: JSON.stringify({ message: 'admin: تحديث المحتوى', tree: tree.sha, parents: [state.head] }),
-    });
-    try {
-      await api(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ sha: commit.sha, force: false }),
-      });
-      state.head = commit.sha;
-      state.tree = tree.sha;
-      return commit;
-    } catch (e) {
-      if (attempt === 0 && (e.status === 409 || e.status === 422)) {
-        await refreshHead();
-        continue;
-      }
-      throw e;
-    }
+  // لو حد تاني حفظ قبلنا، منكتبش فوق شغله: بنرفض ونعيد تحميل آخر نسخة.
+  const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
+  if (ref.object.sha !== state.head) {
+    const e = new Error('stale');
+    e.stale = true;
+    throw e;
   }
+  const tree = await api(`/repos/${OWNER}/${REPO}/git/trees`, {
+    method: 'POST',
+    body: JSON.stringify({ base_tree: state.tree, tree: entries }),
+  });
+  const commit = await api(`/repos/${OWNER}/${REPO}/git/commits`, {
+    method: 'POST',
+    body: JSON.stringify({ message: 'admin: تحديث المحتوى', tree: tree.sha, parents: [state.head] }),
+  });
+  await api(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ sha: commit.sha, force: false }),
+  });
+  state.head = commit.sha;
+  state.tree = tree.sha;
+  return commit;
 }
 
 /* ---------- save ---------- */
@@ -775,6 +775,12 @@ async function save() {
     state.treePaths = (t.tree || []).filter((x) => x.type === 'blob').map((x) => x.path);
     render();
   } catch (e) {
+    if (e.stale) {
+      setState('بنجيب آخر نسخة من المحتوى…');
+      toast('المحتوى اتغير من مكان تاني (تاب أو موبايل تاني). بنجيب آخر نسخة، وبعدها احفظ تاني.');
+      setTimeout(() => boot(), 1500);
+      return;
+    }
     setState('مشكلة: ' + e.message);
     toast('الحفظ فشل: ' + e.message);
   } finally {
