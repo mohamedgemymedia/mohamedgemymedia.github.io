@@ -121,14 +121,19 @@
     {
       "slug": "profile-mxkqi3ea",
       "name": "هشام الحوت ",
-      "role": "",
+      "role": "مدرس عربي",
       "bio": [],
-      "photo": "/assets/profiles/هشام-الحوت-mxkqnrku.jpg",
+      "photo": "/assets/profiles/هشام-الحوت-mxksn0ha.png",
       "links": [
         {
           "brand": "youtube",
           "label": "يوتيوب",
           "url": "https://studio.youtube.com/channel/UCesfCm_VMCQ0JXNFkAtJbrQ"
+        },
+        {
+          "brand": "whatsapp",
+          "label": "الوتساب ",
+          "url": "⁦https://wa.me/201273901734⁩"
         }
       ],
       "published": "2026-12-12"
