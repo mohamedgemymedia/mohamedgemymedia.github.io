@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=21';
+import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=22';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -29,7 +29,11 @@ const logBtn = document.getElementById('logBtn');
 const toastEl = document.getElementById('toast');
 
 let token = '';
-let state = { head: '', tree: '', content: null, files: [], treePaths: [] };
+let state;
+let base; // immutable content from the last load or successful save
+let originalKeys = new WeakMap();
+let saving = false;
+let imageJobs = 0;
 let pending = new Map(); // image path -> base64
 let route = 'list'; // 'list' | 'profile-new'
 let draft = null; // the profile being created on its own page
@@ -160,24 +164,36 @@ function signOut() {
 }
 
 /* ---------- load ---------- */
+const repoPath = `/repos/${OWNER}/${REPO}/git`;
+const slugLists = ['services', 'works', 'profiles'];
+
+async function loadSnapshot(known) {
+  const ref = await api(`${repoPath}/ref/heads/${BRANCH}`, { cache: 'no-store' });
+  const head = ref.object.sha;
+  if (known && known.head === head) return known;
+  const commit = await api(`${repoPath}/commits/${head}`);
+  const tree = await api(`${repoPath}/trees/${commit.tree.sha}?recursive=1`);
+  const entry = (tree.tree || []).find((t) => t.path === 'content.json');
+  if (!entry) throw new Error('مفيش content.json في المستودع.');
+  const blob = await api(`${repoPath}/blobs/${entry.sha}`);
+  const bytes = Uint8Array.from(atob(blob.content.replace(/\s/g, '')), (ch) => ch.charCodeAt(0));
+  return { head, tree: commit.tree.sha, content: JSON.parse(new TextDecoder().decode(bytes)),
+    paths: (tree.tree || []).filter((item) => item.type === 'blob').map((item) => item.path) };
+}
+
+function setSnapshot(snapshot) {
+  base = snapshot;
+  state = { content: structuredClone(snapshot.content) };
+  originalKeys = new WeakMap();
+  for (const key of slugLists) {
+    for (const item of state.content[key] || []) originalKeys.set(item, item.slug);
+  }
+}
+
 async function boot() {
   app.replaceChildren(h('p', { class: 'adm-loading' }, 'بنجيب المحتوى…'));
   try {
-    const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
-    const head = ref.object.sha;
-    const commit = await api(`/repos/${OWNER}/${REPO}/git/commits/${head}`);
-    const tree = await api(`/repos/${OWNER}/${REPO}/git/trees/${commit.tree.sha}?recursive=1`);
-    const entry = (tree.tree || []).find((t) => t.path === 'content.json');
-    if (!entry) throw new Error('مفيش content.json في المستودع.');
-    const blob = await api(`/repos/${OWNER}/${REPO}/git/blobs/${entry.sha}`);
-    const json = JSON.parse(decodeURIComponent(escape(atob(blob.content.replace(/\s/g, '')))));
-    state = {
-      head,
-      tree: commit.tree.sha,
-      contentSha: entry.sha,
-      content: json,
-      treePaths: (tree.tree || []).filter((t) => t.type === 'blob').map((t) => t.path),
-    };
+    setSnapshot(await loadSnapshot());
     pending = new Map();
     signOutBtn.hidden = false;
     logBtn.hidden = false;
@@ -374,8 +390,8 @@ function render() {
     h(
       'div',
       { class: 'pubbar' },
-      h('div', { class: 'state', id: 'pubState' }, 'جاهز. ', h('b', {}, 'الحفظ بينشر على الموقع')),
-      h('button', { class: 'btn', id: 'saveBtn', onclick: save }, 'حفظ ونشر')
+      h('div', { class: 'state', id: 'pubState', role: 'status' }, 'جاهز. ', h('b', {}, 'الحفظ بينشر على الموقع')),
+      h('button', { class: 'btn', id: 'saveBtn', onclick: () => save() }, 'حفظ ونشر')
     )
   );
 
@@ -666,6 +682,15 @@ function serviceCard(s, i) {
 
 /* ---------- image shrink ---------- */
 async function shrink(file) {
+  imageJobs++;
+  try {
+    return await shrinkImage(file);
+  } finally {
+    imageJobs--;
+  }
+}
+
+async function shrinkImage(file) {
   const bmp = await createImageBitmap(file);
   const max = 1600;
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
@@ -679,128 +704,242 @@ async function shrink(file) {
   return { ext, base64: dataUrl.split(',')[1], preview: dataUrl };
 }
 
-/* ---------- commit (retries once if the branch moved under us) ---------- */
-async function refreshHead() {
-  const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
-  state.head = ref.object.sha;
-  const c = await api(`/repos/${OWNER}/${REPO}/git/commits/${state.head}`);
-  state.tree = c.tree.sha;
+/* ---------- replay local changes on the latest saved content ---------- */
+const absent = Symbol('absent');
+const same = (a, b) => {
+  if (a === b) return true;
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((v, i) => same(v, b[i]));
+  if (!object(a) || !object(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => Object.hasOwn(b, k) && same(a[k], b[k]));
+};
+const object = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+const get = (obj, key) => Object.hasOwn(obj, key) ? obj[key] : absent;
+const conflict = () => { throw new Error('overlap', { cause: 'overlap' }); };
+
+function mergeValue(before, mine, theirs) {
+  if (same(mine, before)) return theirs;
+  if (same(theirs, before) || same(mine, theirs)) return mine;
+  if (!object(before) || !object(mine) || !object(theirs)) return conflict();
+  const keys = new Set([...Object.keys(theirs), ...Object.keys(mine), ...Object.keys(before)]);
+  const entries = [...keys].map((key) => [key, mergeValue(get(before, key), get(mine, key), get(theirs, key))]);
+  return Object.fromEntries(entries.filter(([, value]) => value !== absent));
 }
 
-async function pushCommit(entries) {
-  // لو حد تاني حفظ قبلنا، منكتبش فوق شغله: بنرفض ونعيد تحميل آخر نسخة.
-  const ref = await api(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`);
-  if (ref.object.sha !== state.head) {
-    const e = new Error('stale');
-    e.stale = true;
+function mergeSlugList(before, mine, theirs, keys) {
+  const old = new Map(before.map((item) => [item.slug, item]));
+  const remote = new Map(theirs.map((item) => [item.slug, item]));
+  const local = new Map(mine.flatMap((item, i) => keys[i] === undefined ? [] : [[keys[i], item]]));
+  const merged = new Map(remote);
+  for (const [slug, was] of old) {
+    const value = mergeValue(was, local.get(slug) ?? absent, remote.get(slug) ?? absent);
+    if (value === absent) merged.delete(slug);
+    else merged.set(slug, value);
+  }
+  const result = [...merged.values()];
+  for (const [i, item] of mine.entries()) {
+    if (keys[i] === undefined && !same(item, remote.get(item.slug))) result.push(item);
+  }
+  if (new Set(result.map((item) => item.slug)).size !== result.length) return conflict();
+  return result;
+}
+
+function mergeContent(before, mine, theirs, keys) {
+  const simple = (c) => Object.fromEntries(Object.entries(c).filter(([key]) => !slugLists.includes(key) && !['links', 'stats'].includes(key)));
+  const next = mergeValue(simple(before), simple(mine), simple(theirs));
+  for (const key of slugLists) {
+    next[key] = mergeSlugList(before[key] || [], mine[key] || [], theirs[key] || [], keys[key]);
+  }
+  // These two lists have positional editors. Stats are fixed rows; site links can only append.
+  for (const key of ['stats', 'links']) {
+    const old = before[key] || [];
+    const own = mine[key] || [];
+    const latest = theirs[key] || [];
+    if (same(own, old) || same(latest, old) || same(own, latest)) {
+      next[key] = mergeValue(old, own, latest);
+    } else {
+      if (own.length < old.length || latest.length < old.length) return conflict();
+      const saved = latest.slice(old.length);
+      next[key] = [
+        ...old.map((value, i) => mergeValue(value, own[i], latest[i])),
+        ...saved,
+        ...own.slice(old.length).filter((value) => !saved.some((v) => same(v, value))),
+      ];
+    }
+  }
+  return next;
+}
+
+async function pushCommit(snapshot, entries) {
+  const tree = await api(`${repoPath}/trees`, {
+    method: 'POST',
+    body: JSON.stringify({ base_tree: snapshot.tree, tree: entries }),
+  });
+  const commit = await api(`${repoPath}/commits`, {
+    method: 'POST',
+    body: JSON.stringify({ message: 'admin: تحديث المحتوى', tree: tree.sha, parents: [snapshot.head] }),
+  });
+  try {
+    await api(`${repoPath}/refs/heads/${BRANCH}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ sha: commit.sha, force: false }),
+    });
+  } catch (e) {
+    if (e.status === 422 || e.status === 409) throw new Error('branch moved', { cause: 'branch-moved' });
     throw e;
   }
-  const tree = await api(`/repos/${OWNER}/${REPO}/git/trees`, {
-    method: 'POST',
-    body: JSON.stringify({ base_tree: state.tree, tree: entries }),
-  });
-  const commit = await api(`/repos/${OWNER}/${REPO}/git/commits`, {
-    method: 'POST',
-    body: JSON.stringify({ message: 'admin: تحديث المحتوى', tree: tree.sha, parents: [state.head] }),
-  });
-  await api(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ sha: commit.sha, force: false }),
-  });
-  state.head = commit.sha;
-  state.tree = tree.sha;
-  return commit;
+  return { head: commit.sha, tree: tree.sha };
+}
+
+function saveNotice(text, error = false) {
+  const el = document.getElementById('pubState');
+  if (el) {
+    el.textContent = text;
+    el.classList.toggle('err', error);
+  }
 }
 
 /* ---------- save ---------- */
-async function save() {
-  const c = state.content;
-  const today = new Date().toISOString().slice(0, 10);
-  for (const it of [...(c.works || []), ...(c.profiles || [])]) if (!it.published) it.published = today;
-
-  // أي بروفايل أو عمل اتفتح واتقفل من غير ما يتكتب فيه حاجة بيتشال قبل الحفظ
-  c.profiles = (c.profiles || []).filter((p) => {
-    const links = (p.links || []).filter((l) => l && l.url && l.url.trim());
-    const bio = (p.bio || []).filter((x) => x && x.trim());
-    return !((!p.name || !p.name.trim() || p.name.trim() === 'بروفايل جديد') && !links.length && !bio.length && !(p.role || '').trim() && !p.photo);
-  });
-  c.works = (c.works || []).filter((w) => {
-    const plats = (w.platforms || []).filter((x) => x && x.url && x.url.trim());
-    const body = (w.body || []).filter((x) => x && x.trim());
-    return !((!w.title || !w.title.trim() || w.title.trim() === 'عمل جديد') && !plats.length && !body.length && !(w.caption || '').trim() && !w.image && !(w.link || '').trim());
-  });
-  const btn = document.getElementById('saveBtn');
-  const pubState = document.getElementById('pubState');
-  const setState = (txt) => {
-    if (pubState) pubState.textContent = txt;
+async function save(profile = null) {
+  if (saving) return false;
+  if (imageJobs) return toast('استنى الصورة تخلص تجهيز، وبعدها اضغط حفظ.');
+  const source = state.content;
+  const c = structuredClone(source);
+  const keys = Object.fromEntries(slugLists.map((k) => [k, (source[k] || []).map((item) => originalKeys.get(item))]));
+  if (profile) {
+    c.profiles = c.profiles || [];
+    c.profiles.push(structuredClone(profile));
+    keys.profiles.push(undefined);
+  }
+  const isUseful = (item, isProfile) => {
+    const title = (isProfile ? item.name : item.title || '')?.trim();
+    const placeholder = isProfile ? 'بروفايل جديد' : 'عمل جديد';
+    if (title && title !== placeholder) return true;
+    return isProfile
+      ? Boolean(item.photo || item.role?.trim() || item.bio?.some((v) => v?.trim()) || item.links?.some((v) => v?.url?.trim()))
+      : Boolean(item.image || item.caption?.trim() || item.link?.trim() || item.body?.some((v) => v?.trim()) || item.platforms?.some((v) => v?.url?.trim()));
   };
+  const today = new Date().toISOString().slice(0, 10);
+  for (const group of slugLists) {
+    const list = c[group] || [];
+    const seen = new Set();
+    const keep = [];
+    const oldKeys = [];
+    for (const [i, item] of list.entries()) {
+      const original = keys[group][i];
+      if (!original && group !== 'services' && !isUseful(item, group === 'profiles')) continue;
+      const name = group === 'profiles' ? item.name : item.title;
+      if (!name?.trim()) return toast({ services: 'خدمة من غير عنوان', profiles: 'بروفايل من غير اسم', works: 'عمل من غير عنوان' }[group]);
+      item.slug = slugify(item.slug || name);
+      if (seen.has(item.slug)) return toast({ services: 'فيه خدمتين بنفس اللينك', profiles: 'فيه بروفايلين بنفس اللينك', works: 'فيه عملين بنفس اللينك' }[group]);
+      seen.add(item.slug);
+      if (group === 'profiles') item.links = (item.links || []).filter((l) => l?.url?.trim());
+      if (!original && group !== 'services' && !item.published) item.published = today;
+      keep.push(item);
+      oldKeys.push(original);
+    }
+    c[group] = keep;
+    keys[group] = oldKeys;
+  }
 
-  // validate
-  const seen = new Set();
-  for (const s of c.services) {
-    s.slug = slugify(s.slug || s.title);
-    if (seen.has('s:' + s.slug)) return toast('فيه خدمتين بنفس اللينك');
-    seen.add('s:' + s.slug);
-    if (!s.title.trim()) return toast('خدمة من غير عنوان');
+  saving = true;
+  app.querySelectorAll('input,textarea,select,button').forEach((field) => {
+    if (!field.disabled) {
+      field.disabled = true;
+      field.dataset.pauseForSave = '';
+    }
+  });
+  signOutBtn.disabled = true;
+  logBtn.disabled = true;
+  const btn = document.getElementById('saveBtn') || document.getElementById('saveDraftBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'بننشر…';
   }
-  for (const p of c.profiles || []) {
-    p.slug = slugify(p.slug || p.name);
-    if (seen.has('p:' + p.slug)) return toast('فيه بروفايلين بنفس اللينك');
-    seen.add('p:' + p.slug);
-    if (!p.name.trim()) return toast('بروفايل من غير اسم');
-    p.links = (p.links || []).filter((l) => l && l.url && l.url.trim());
-  }
-  for (const w of c.works || []) {
-    w.slug = slugify(w.slug || w.title);
-    if (seen.has('w:' + w.slug)) return toast('فيه عملين بنفس اللينك');
-    seen.add('w:' + w.slug);
-    if (!w.title.trim()) return toast('عمل من غير عنوان');
-  }
-  c.site.updated = new Date().toISOString().slice(0, 10);
-
-  if (btn) btn.disabled = true;
+  const uploads = new Map();
+  let snapshot = base;
   try {
-    setState('بنرفع الصور…');
-    const entries = [];
-    for (const [path, base64] of pending) {
-      const blob = await api(`/repos/${OWNER}/${REPO}/git/blobs`, {
-        method: 'POST',
-        body: JSON.stringify({ content: base64, encoding: 'base64' }),
-      });
-      entries.push({ path, mode: '100644', type: 'blob', sha: blob.sha });
+    for (let attempt = 0; attempt < 2; attempt++) {
+      saveNotice(attempt ? 'الموقع اتحدّث، بنعيد الحفظ تلقائيًا…' : 'بنتأكد من آخر نسخة…');
+      snapshot = await loadSnapshot(snapshot);
+      const merged = structuredClone(mergeContent(base.content, c, snapshot.content, keys));
+      merged.site.updated = today;
+      const imagePaths = new Set([...(merged.works || []).map((w) => w.image), ...(merged.profiles || []).map((p) => p.photo)]);
+      const entries = [];
+      for (const [path, base64] of pending) {
+        if (!imagePaths.has('/' + path)) continue;
+        if (!uploads.has(path)) {
+          saveNotice('بنرفع الصور…');
+          const blob = await api(`${repoPath}/blobs`, {
+            method: 'POST',
+            body: JSON.stringify({ content: base64, encoding: 'base64' }),
+          });
+          uploads.set(path, blob.sha);
+        }
+        entries.push({ path, mode: '100644', type: 'blob', sha: uploads.get(path) });
+      }
+      saveNotice('بنولّد الصفحات…');
+      const pages = allPages(merged);
+      pages.push({ path: 'content.json', html: JSON.stringify(merged, null, 2) + '\n' });
+      for (const f of pages) entries.push({ path: f.path, mode: '100644', type: 'blob', content: f.html });
+      const wanted = new Set(pages.map((p) => p.path));
+      const existing = new Set(snapshot.paths);
+      if (existing.has('profiles/index.html') && !wanted.has('profiles/index.html')) {
+        entries.push({ path: 'profiles/index.html', mode: '100644', type: 'blob', sha: null });
+      }
+      for (const group of slugLists) {
+        for (const item of snapshot.content[group] || []) {
+          const path = `${group}/${item.slug}/index.html`;
+          if (existing.has(path) && !wanted.has(path)) entries.push({ path, mode: '100644', type: 'blob', sha: null });
+        }
+      }
+      saveNotice('بننشر على الموقع…');
+      try {
+        const result = await pushCommit(snapshot, entries);
+        const paths = new Set(snapshot.paths || []);
+        for (const entry of entries) {
+          if (entry.sha === null) paths.delete(entry.path);
+          else paths.add(entry.path);
+        }
+        setSnapshot({ ...result, content: merged, paths: [...paths] });
+        pending.clear();
+        if (profile) {
+          savedSlug = slugify(profile.slug || profile.name);
+          draft = null;
+        }
+        render();
+        saveNotice('اتنشر ✓');
+        toast('تم الحفظ والنشر');
+        if (profile) window.scrollTo(0, 0);
+        return true;
+      } catch (e) {
+        if (e.cause !== 'branch-moved' || attempt > 0) throw e;
+      }
     }
-
-    setState('بنولّد الصفحات…');
-    const pages = allPages(c);
-    pages.push({ path: 'content.json', html: JSON.stringify(c, null, 2) + '\n' });
-    for (const f of pages) entries.push({ path: f.path, mode: '100644', type: 'blob', content: f.html });
-
-    // remove pages that no longer exist
-    const wanted = new Set(pages.map((p) => p.path));
-    for (const p of state.treePaths) {
-      if (/^(services|works|profiles)\/(.+\/)?index\.html$/.test(p) && !wanted.has(p)) entries.push({ path: p, mode: '100644', type: 'blob', sha: null });
-    }
-
-    setState('بنعمل الكوميت…');
-    const commit = await pushCommit(entries);
-    pending.clear();
-    setState('اتنشر ✓ — جيتهاب بيبني الموقع خلال دقيقة تقريبًا');
-    toast('تم الحفظ والنشر');
-    const t = await api('/repos/'+OWNER+'/'+REPO+'/git/trees/'+commit.tree.sha+'?recursive=1');
-    state.treePaths = (t.tree || []).filter((x) => x.type === 'blob').map((x) => x.path);
-    render();
   } catch (e) {
-    if (e.stale) {
-      setState('بنجيب آخر نسخة من المحتوى…');
-      toast('المحتوى اتغير من مكان تاني (تاب أو موبايل تاني). بنجيب آخر نسخة، وبعدها احفظ تاني.');
-      setTimeout(() => boot(), 1500);
-      return;
-    }
-    setState('مشكلة: ' + e.message);
-    toast('الحفظ فشل: ' + e.message);
+    const msg = e.cause === 'branch-moved'
+      ? 'الموقع اتحدّث وإنت بتحفظ. تعديلاتك لسه موجودة هنا. اضغط «حفظ ونشر» تاني.'
+      : e.cause === 'overlap'
+        ? 'نفس البيانات اتعدّلت من مكان تاني. تعديلاتك لسه هنا. افتح اللوحة في تبويب تاني وشوف النسخة الجديدة قبل ما تكمّل.'
+        : e.status === 401 || e.status === 403
+          ? 'الحفظ ما تمّش. اتأكد إن مفتاح الدخول لسه شغال وله صلاحية كتابة. تعديلاتك لسه هنا.'
+          : 'الحفظ ما تمّش. تعديلاتك لسه هنا. جرّب «حفظ ونشر» تاني.';
+    saveNotice(msg, true);
+    toast(msg);
   } finally {
-    if (btn) btn.disabled = false;
+    saving = false;
+    app.querySelectorAll('[data-pause-for-save]').forEach((field) => {
+      field.disabled = false;
+      delete field.dataset.pauseForSave;
+    });
+    signOutBtn.disabled = false;
+    logBtn.disabled = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = 'حفظ ونشر';
+    }
   }
+  return false;
 }
 
 /* ---------- new profile: its own page ---------- */
@@ -947,6 +1086,7 @@ function renderProfileEditor() {
   );
 
   page.append(
+    h('p', { class: 'help', id: 'pubState', role: 'status' }),
     h(
       'div',
       { class: 'adm-savebar' },
@@ -959,31 +1099,10 @@ function renderProfileEditor() {
 }
 
 async function saveDraft() {
-  const p = draft;
-  if (!p) return;
-  p.links = (p.links || []).filter((l) => l && l.url && l.url.trim());
-  p.bio = (p.bio || []).filter((x) => x && x.trim());
-  if (!p.name.trim() && !p.links.length && !p.bio.length && !p.photo) return toast('لسه فاضي — اكتب الاسم أو ضيف لينك');
-  if (!p.name.trim()) return toast('اكتب اسم البروفايل الأول');
-  p.slug = slugify(p.slug || p.name);
-  const c = state.content;
-  c.profiles = c.profiles || [];
-  if (!c.profiles.includes(p)) c.profiles.push(p);
-  const btn = document.getElementById('saveDraftBtn');
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'بننشر…';
-  }
-  await save();
-  if (state.content.profiles.includes(p)) {
-    savedSlug = p.slug;
-    draft = null;
-    render();
-    window.scrollTo(0, 0);
-  } else if (btn) {
-    btn.disabled = false;
-    btn.textContent = 'حفظ ونشر';
-  }
+  if (!draft || saving) return;
+  if (!draft.name.trim()) return toast('اكتب اسم البروفايل الأول');
+  const { slugTouched, ...profile } = draft;
+  await save(profile);
 }
 
 function renderProfileSaved() {
