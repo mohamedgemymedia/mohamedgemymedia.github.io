@@ -29,6 +29,22 @@ const safeUrl = (u) => {
   return /^https?:\/\//i.test(v) ? v : '';
 };
 
+/* a readable handle for a link, shown under the platform name like the home cards */
+export const linkHandle = (u = '') => {
+  try {
+    const url = new URL(String(u));
+    const host = url.hostname.replace(/^www\./, '');
+    if (/(^|\.)wa\.me$/.test(host) || /whatsapp/.test(host)) {
+      const num = url.pathname.replace(/\D/g, '');
+      return num ? '+' + num : host;
+    }
+    const seg = decodeURIComponent(url.pathname.split('/').filter(Boolean).pop() || '');
+    return seg || host;
+  } catch {
+    return '';
+  }
+};
+
 const waLink = (site, extra) =>
   'https://wa.me/' + site.phone.replace(/\D/g, '') + '?text=' + encodeURIComponent(extra || site.whatsappText);
 
@@ -161,7 +177,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=3">
 <script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld) + '</script>' : ''}`;
 }
 
@@ -698,31 +714,46 @@ ${profiles.map(personCard).join('\n')}
 export function renderProfilePage(content, p) {
   const { site, profiles = [] } = content;
   const others = profiles.filter((x) => x.slug !== p.slug).slice(0, 4);
-  const links = (p.links || []).filter((l) => l && safeUrl(l.url)).map((l) => ({ brand: l.brand, label: l.label, url: safeUrl(l.url) }));
+  const links = (p.links || [])
+    .filter((l) => l && safeUrl(l.url))
+    .map((l) => ({
+      brand: l.brand,
+      name: l.label || platformName(l.brand),
+      handle: linkHandle(l.url),
+      url: safeUrl(l.url),
+    }));
+  const initial = (String(p.name || '').trim().charAt(0) || '؟');
+
   const body = `${topbar(site, '/profiles/', 'كل البروفايلات')}
 
-  <article class="detail detail--person">
-    <p class="kicker">بروفايل</p>
-    <h1 class="page-title">${esc(p.name)}</h1>
-    ${p.role ? `<p class="lead">${esc(p.role)}</p>` : ''}
+  <header class="hero hero--person">
+    <div class="avatar-wrap">
+      <span class="avatar-glow" aria-hidden="true"></span>
+      <span class="avatar-ring" aria-hidden="true"></span>
+      ${
+        p.photo
+          ? `<img class="avatar" src="${esc(p.photo)}" width="512" height="512" alt="${esc(p.name)}" fetchpriority="high" decoding="async">`
+          : `<span class="avatar avatar--empty" aria-hidden="true">${esc(initial)}</span>`
+      }
+    </div>
+
+    <h1 class="name"><span class="grad-text">${esc(p.name)}</span></h1>
+
+    ${p.role ? `<p class="bio">${esc(p.role)}</p>` : ''}
     ${
-      p.photo
-        ? `<figure class="person-photo"><img src="${esc(p.photo)}" alt="${esc(p.name)}" decoding="async"></figure>`
+      (p.bio || []).length
+        ? `<div class="prose prose--hero">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>`
         : ''
     }
-    ${(p.bio || []).length ? `<div class="prose">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
-    ${
-      links.length
-        ? `<div class="work-actions person-links">${links
-            .map(
-              (l) =>
-                `<a class="pill-btn plat-btn" data-brand="${esc(l.brand)}" href="${esc(l.url)}" target="_blank" rel="noopener">` +
-                `<span class="plat-dot" aria-hidden="true"></span>${esc(l.label || platformName(l.brand))}</a>`
-            )
-            .join('')}</div>`
-        : ''
-    }
-  </article>
+  </header>
+
+  ${
+    links.length
+      ? `<nav class="links" aria-label="لينكات ${esc(p.name)}">
+    ${links.map(linkCard).join('\n    ')}
+  </nav>`
+      : ''
+  }
 
   ${
     others.length
