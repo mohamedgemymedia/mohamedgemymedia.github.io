@@ -1369,6 +1369,29 @@ html[data-theme="light"] .toast {
   margin-top: 20px;
 }
 
+/* profile page uses the home hero composition */
+.hero--person {
+  padding-top: 6px;
+}
+.avatar--empty {
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  font-weight: 900;
+  color: #fff;
+  background: linear-gradient(135deg, #a855f7, #22d3ee);
+}
+.prose--hero {
+  margin: 14px auto 0;
+  max-width: 46ch;
+  text-align: center;
+}
+.prose--hero p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.95;
+}
+
 /* ---------- 20 log ---------- */
 .log-list {
   display: grid;
