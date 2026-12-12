@@ -6,7 +6,7 @@
    • الصفحات بتتولّد بنفس render.js اللي الـ build بيستخدمه، فالنتيجة متطابقة.
    ========================================================================== */
 
-import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=17';
+import { allPages, slugify, BASE, PLATFORMS, logEntries, fmtDate } from '/_build/render.js?v=19';
 
 const OWNER = 'mohamedgemymedia';
 const REPO = 'mohamedgemymedia.github.io';
@@ -31,6 +31,9 @@ const toastEl = document.getElementById('toast');
 let token = '';
 let state = { head: '', tree: '', content: null, files: [], treePaths: [] };
 let pending = new Map(); // image path -> base64
+let route = 'list'; // 'list' | 'profile-new'
+let draft = null; // the profile being created on its own page
+let savedSlug = '';
 
 /* ---------- tiny dom helpers ---------- */
 function h(tag, attrs, ...kids) {
@@ -215,6 +218,10 @@ function field(label, value, onInput, opts = {}) {
 }
 
 function render() {
+  if (route === 'profile-new') {
+    renderProfileEditor();
+    return;
+  }
   const c = state.content;
   const frag = document.createDocumentFragment();
 
@@ -252,11 +259,7 @@ function render() {
         'button',
         {
           class: 'btn sm ghost',
-          onclick: () => {
-            c.profiles = c.profiles || [];
-            c.profiles.push({ slug: 'profile-' + Date.now().toString(36), name: 'بروفايل جديد', role: '', bio: [], photo: '', links: [] });
-            render();
-          },
+          onclick: () => openNewProfile(),
         },
         '+ ضيف بروفايل'
       )
@@ -798,6 +801,209 @@ async function save() {
   } finally {
     btn.disabled = false;
   }
+}
+
+/* ---------- new profile: its own page ---------- */
+const blankProfile = () => ({ slug: '', name: '', role: '', bio: [], photo: '', links: [], slugTouched: false });
+
+function openNewProfile() {
+  draft = blankProfile();
+  savedSlug = '';
+  route = 'profile-new';
+  history.replaceState(null, '', location.pathname + '#/profile/new');
+  render();
+  window.scrollTo(0, 0);
+}
+
+function leaveEditor(ask) {
+  if (ask && !confirm('تخرج من غير ما تحفظ؟')) return;
+  draft = null;
+  savedSlug = '';
+  route = 'list';
+  history.replaceState(null, '', location.pathname);
+  render();
+  window.scrollTo(0, 0);
+}
+
+function renderProfileEditor() {
+  if (savedSlug) {
+    renderProfileSaved();
+    return;
+  }
+  if (!draft) draft = blankProfile();
+  const p = draft;
+
+  const slugInput = h('input', {
+    type: 'text',
+    dir: 'ltr',
+    value: p.slug || '',
+    oninput: (e) => {
+      p.slugTouched = true;
+      p.slug = slugify(e.target.value);
+      e.target.value = p.slug;
+      drawSlugHelp();
+    },
+  });
+  const slugHelp = h('p', { class: 'help' });
+  const drawSlugHelp = () => {
+    slugHelp.textContent = 'اللينك النهائي: ' + BASE + '/profiles/' + (p.slug || '…') + '/';
+  };
+  drawSlugHelp();
+
+  const thumb = h('div', { class: 'thumb', style: p.photo ? `background-image:url('${p.photo}')` : '' });
+  const fileInput = h('input', {
+    type: 'file',
+    accept: 'image/*',
+    onchange: async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        const out = await shrink(f);
+        const path = '/assets/profiles/' + slugify(p.name || p.slug || 'profile') + '-' + Date.now().toString(36) + '.' + out.ext;
+        pending.set(path.slice(1), out.base64);
+        p.photo = path;
+        thumb.style.backgroundImage = `url('${out.preview}')`;
+        toast('الصورة اتظبطت');
+      } catch (err) {
+        toast('مشكلة في الصورة: ' + err.message);
+      }
+    },
+  });
+
+  const rows = h('div', { class: 'link-rows' });
+  const drawLinks = () => {
+    rows.replaceChildren(
+      ...(p.links || []).map((l, li) =>
+        h(
+          'div',
+          { class: 'link-row' },
+          h(
+            'select',
+            { onchange: (e) => (l.brand = e.target.value) },
+            BRANDS.map((b) => h('option', { value: b, selected: b === l.brand }, PLATFORMS[b]))
+          ),
+          h('input', { type: 'text', value: l.label || '', placeholder: 'الاسم الظاهر (اختياري)', oninput: (e) => (l.label = e.target.value) }),
+          h('input', { type: 'url', dir: 'ltr', value: l.url || '', placeholder: 'https://', oninput: (e) => (l.url = e.target.value) }),
+          h(
+            'button',
+            { class: 'btn sm danger', type: 'button', onclick: () => { p.links.splice(li, 1); drawLinks(); } },
+            'مسح'
+          )
+        )
+      )
+    );
+  };
+  drawLinks();
+
+  const page = h('section', { class: 'adm-page' });
+  page.append(
+    h(
+      'div',
+      { class: 'adm-page-head' },
+      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(true) }, 'رجوع'),
+      h(
+        'div',
+        {},
+        h('h1', { class: 'adm-page-title' }, 'بروفايل جديد'),
+        h('p', { class: 'adm-page-sub' }, 'املا الاسم والصورة واللينكات. أول ما تحفظ، الصفحة بتتنشر بلينك لوحدها.')
+      )
+    )
+  );
+
+  page.append(
+    h('div', { class: 'field picker' }, thumb, h('div', {}, fileInput, h('p', { class: 'help' }, 'صورة البروفايل، بتتصغّر لوحدها'))),
+    field('الاسم', p.name, (v) => {
+      p.name = v;
+      if (!p.slugTouched) {
+        p.slug = v.trim() ? slugify(v) : '';
+        slugInput.value = p.slug;
+        drawSlugHelp();
+      }
+    }, { help: 'الاسم زي ما عايز يظهر على الصفحة' }),
+    h('div', { class: 'field' }, h('label', {}, 'اللينك (slug)'), slugInput, slugHelp),
+    field('المسمى أو الوصف القصير', p.role, (v) => (p.role = v)),
+    field('نبذة', (p.bio || []).join('\n\n'), (v) => (p.bio = v.split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean)), {
+      type: 'textarea',
+      help: 'سيب سطر فاضي بين كل فقرة',
+    }),
+    h(
+      'div',
+      { class: 'field' },
+      h('label', {}, 'اللينكات'),
+      rows,
+      h(
+        'div',
+        { class: 'row-actions' },
+        h(
+          'button',
+          { class: 'btn sm ghost', type: 'button', onclick: () => { p.links = p.links || []; p.links.push({ brand: 'youtube', label: '', url: '' }); drawLinks(); } },
+          '+ ضيف لينك'
+        )
+      )
+    )
+  );
+
+  page.append(
+    h(
+      'div',
+      { class: 'adm-savebar' },
+      h('button', { class: 'btn adm-save', id: 'saveDraftBtn', type: 'button', onclick: () => saveDraft() }, 'حفظ ونشر'),
+      h('button', { class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(true) }, 'إلغاء')
+    )
+  );
+
+  app.replaceChildren(page);
+}
+
+async function saveDraft() {
+  const p = draft;
+  if (!p) return;
+  p.links = (p.links || []).filter((l) => l && l.url && l.url.trim());
+  p.bio = (p.bio || []).filter((x) => x && x.trim());
+  if (!p.name.trim() && !p.links.length && !p.bio.length && !p.photo) return toast('لسه فاضي — اكتب الاسم أو ضيف لينك');
+  if (!p.name.trim()) return toast('اكتب اسم البروفايل الأول');
+  p.slug = slugify(p.slug || p.name);
+  const c = state.content;
+  c.profiles = c.profiles || [];
+  if (!c.profiles.includes(p)) c.profiles.push(p);
+  const btn = document.getElementById('saveDraftBtn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'بننشر…';
+  }
+  await save();
+  if (state.content.profiles.includes(p)) {
+    savedSlug = p.slug;
+    draft = null;
+    render();
+    window.scrollTo(0, 0);
+  } else if (btn) {
+    btn.disabled = false;
+    btn.textContent = 'حفظ ونشر';
+  }
+}
+
+function renderProfileSaved() {
+  const url = '/profiles/' + savedSlug + '/';
+  app.replaceChildren(
+    h(
+      'section',
+      { class: 'adm-page' },
+      h(
+        'div',
+        { class: 'adm-done' },
+        h('h1', { class: 'adm-page-title' }, 'تم النشر ✓'),
+        h('p', { class: 'adm-page-sub' }, 'البروفايل بقى له صفحة لوحده على الموقع:'),
+        h('p', { class: 'adm-done-url', dir: 'ltr' }, BASE + url),
+        h(
+          'div',
+          { class: 'row-actions' },
+          h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener' }, 'افتح الصفحة'),
+          h('button', { class: 'btn sm ghost', type: 'button', onclick: () => leaveEditor(false) }, 'رجوع للبروفايلات')
+        )
+      )
+    )
+  );
 }
 
 /* ---------- log sheet ---------- */
