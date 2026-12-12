@@ -99,7 +99,7 @@
     shareBtn.addEventListener('click', function () {
       var data = {
         title: doc.title,
-        text: 'محمد جيمي — مونتاج، فيديوهات AI، تصميم وتسويق',
+        text: shareBtn.dataset.shareText || 'محمد جيمي — مونتاج، فيديوهات AI، تصميم وتسويق',
         url: location.href
       };
       if (navigator.share) {
