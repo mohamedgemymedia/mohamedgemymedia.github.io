@@ -105,7 +105,8 @@ function signIn(msg) {
           ' — اضغط Accept invitation.'
         ),
         h('li', {}, h('a', { class: 'lnk', href: TOKEN_URL, target: '_blank', rel: 'noopener' }, 'افتح صفحة إنشاء المفتاح'), ' — الاسم والصلاحية متظبطين جاهزين.'),
-        h('li', {}, 'في «Repository access» سيبها ', h('b', {}, 'All repositories'), ' (مفيش غير مستودع واحد).'),
+        h('li', {}, 'في «Repository access» اختار ', h('b', {}, 'Only select repositories'), ' واختار ',
+          h('b', {}, 'mohamedgemymedia.github.io'), '. اختيار «All repositories» مش هينفع لأن المستودع ملك حساب تاني.'),
         h('li', {}, 'اضغط ', h('b', {}, 'Generate token'), ' وانسخ المفتاح اللي هيظهر (بيظهر مرة واحدة بس).'),
         h('li', {}, 'الصقه هنا واضغط دخول.')
       ),
