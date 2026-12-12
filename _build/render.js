@@ -156,7 +156,7 @@ const themeToggle = (label = 'تبديل الوضع الليلي والنهار�
 
 function head({ site, title, description, path, image, jsonld, noindex }) {
   const url = BASE + path;
-  const img = BASE + (image || '/assets/og-image.jpg');
+  const img = esc(BASE + (image || '/assets/og-image.jpg'));
   return `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
@@ -186,7 +186,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <link rel="preload" href="/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css?v=3">
-<script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld) + '</script>' : ''}`;
+<script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>' : ''}`;
 }
 
 /* ---------- shared blocks ---------- */
@@ -401,7 +401,7 @@ ${works.slice(0, 3).map(workCard).join('\n')}
   const body = `${pageLoader}
 
   <header class="hero">
-    ${pageAvatar('/assets/profile.webp', site.displayName || 'Mohamed Gemy')}
+    ${pageAvatar(site.photo || '/assets/profile.webp', site.displayName || 'Mohamed Gemy')}
 
     <h1 class="name">
       <span class="grad-text">${esc(site.displayName || 'Mohamed Gemy')}</span>
