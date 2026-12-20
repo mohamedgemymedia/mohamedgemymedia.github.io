@@ -7,6 +7,11 @@
 
 export const BASE = 'https://mohamedgemymedia.github.io';
 
+/* The company brand, shown next to his own name in titles, descriptions and on the page. */
+export const BRAND_EN = 'Mohamed Gemy Media';
+export const BRAND_AR = 'محمد جيمي ميديا';
+const brandLine = `<p class="tagline">${BRAND_AR} <span aria-hidden="true">·</span> <span dir="ltr">${BRAND_EN}</span></p>`;
+
 export const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -200,9 +205,9 @@ const background = `<div class="bg" aria-hidden="true">
 const toast = '<div class="toast" id="toast" role="status" aria-live="polite"></div>';
 
 const footer = (content) => { const site = content.site; return `<footer class="foot">
-  <p class="foot-name">${esc(site.displayName || 'Mohamed Gemy')}</p>
+  <p class="foot-name">${esc(BRAND_EN)}</p>
   <p class="foot-tag">${esc(site.tagline.replace(/\.$/, ''))}</p>
-  <p class="foot-copy">© <span id="year">2026</span> ${esc(site.displayName || 'Mohamed Gemy')} — كل الحقوق محفوظة</p>
+  <p class="foot-copy">© <span id="year">2026</span> ${esc(BRAND_AR)} — كل الحقوق محفوظة</p>
   <p class="foot-links">
     <a href="https://wa.me/${site.phone.replace(/\D/g, '')}" target="_blank" rel="noopener">واتساب</a>
     <span aria-hidden="true">·</span>
@@ -408,6 +413,8 @@ ${works.slice(0, 3).map(workCard).join('\n')}
       ${badge}
     </h1>
 
+    ${brandLine}
+
     <p class="bio">${esc(site.bio)}</p>
 
     ${pageTagline(site.tagline)}
@@ -437,7 +444,7 @@ ${worksBlock}  <section class="services" aria-labelledby="services-title">
   return shell({
     headHtml: head({
       site,
-      title: `${site.name} — مونتاج وفيديوهات AI وتصميم وتسويق وSEO`,
+      title: `${site.name} (${BRAND_EN}) — مونتاج وفيديوهات AI وتصميم وتسويق وSEO`,
       description: site.description,
       path: '/',
       jsonld,
@@ -455,6 +462,7 @@ export function renderServicesIndex(content) {
   <article class="page-head">
     <p class="kicker">الخدمات</p>
     <h1 class="page-title">خمس خدمات، وكل واحدة ليها صفحة</h1>
+    ${brandLine}
     <p class="lead">اللي تحت بيشرح كل خدمة بتعمل إيه بالظبط، وإمتى تحتاجها.</p>
   </article>
 
@@ -480,8 +488,8 @@ export function renderServicesIndex(content) {
   return shell({
     headHtml: head({
       site,
-      title: 'الخدمات | ' + site.name,
-      description: 'خدمات محمد جيمي: المونتاج الاحترافي، فيديوهات الذكاء الاصطناعي، التصميم الجرافيكي، إدارة وتسويق السوشيال ميديا، وتحسين محركات البحث SEO.',
+      title: 'الخدمات | ' + site.name + ' (' + BRAND_EN + ')',
+      description: 'خدمات محمد جيمي ميديا (Mohamed Gemy Media): المونتاج الاحترافي، فيديوهات الذكاء الاصطناعي، التصميم الجرافيكي، إدارة وتسويق السوشيال ميديا، وتحسين محركات البحث SEO.',
       path: '/services/',
       jsonld: {
         '@context': 'https://schema.org',
@@ -504,6 +512,7 @@ export function renderServicePage(content, s) {
   <article class="detail">
     <p class="kicker">خدمة</p>
     <h1 class="page-title">${esc(s.title)}</h1>
+    ${brandLine}
     <p class="lead">${esc(s.short)}</p>
     <div class="prose">
 ${s.body.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
@@ -539,8 +548,8 @@ ${s.body.map((p) => `      <p>${esc(p)}</p>`).join('\n')}
   return shell({
     headHtml: head({
       site,
-      title: `${s.title} | ${site.name}`,
-      description: s.short,
+      title: `${s.title} | ${site.name} (${BRAND_EN})`,
+      description: `${s.title} من محمد جيمي ميديا (Mohamed Gemy Media): ${s.short}`,
       path: serviceUrl(s),
       jsonld: {
         '@context': 'https://schema.org',
@@ -572,6 +581,7 @@ ${works.map(workCard).join('\n')}
   <article class="page-head">
     <p class="kicker">أعمالي</p>
     <h1 class="page-title">شغل منفّذ</h1>
+    ${brandLine}
     <p class="lead">كل عمل بصورة ووصف، وصفحة مستقلة تقدر تشاركها لوحدها.</p>
   </article>
 
@@ -584,8 +594,8 @@ ${works.map(workCard).join('\n')}
   return shell({
     headHtml: head({
       site,
-      title: 'أعمالي | ' + site.name,
-      description: 'أعمال محمد جيمي: مونتاج، فيديوهات AI، تصميم، وسوشيال ميديا.',
+      title: 'أعمالي | ' + site.name + ' (' + BRAND_EN + ')',
+      description: 'أعمال محمد جيمي ميديا (Mohamed Gemy Media): مونتاج، فيديوهات AI، تصميم، وسوشيال ميديا.',
       path: '/works/',
       jsonld: {
         '@context': 'https://schema.org',
@@ -616,6 +626,7 @@ export function renderWorkPage(content, w) {
   <article class="detail detail--work">
     <p class="kicker">عمل</p>
     <h1 class="page-title">${esc(w.title)}</h1>
+    ${brandLine}
     ${
       w.image
         ? `<figure class="work-hero"><img src="${esc(w.image)}" alt="${esc(w.title)}" decoding="async"></figure>`
@@ -642,8 +653,8 @@ ${others.map(workCard).join('\n')}
   return shell({
     headHtml: head({
       site,
-      title: `${w.title} | ${site.name}`,
-      description: w.caption || w.title,
+      title: `${w.title} | ${site.name} (${BRAND_EN})`,
+      description: `${w.caption || w.title} — محمد جيمي ميديا (Mohamed Gemy Media)`,
       path: workUrl(w),
       image: w.image || undefined,
       jsonld: {
@@ -682,7 +693,7 @@ export function render404(content) {
   return shell({
     headHtml: head({
       site,
-      title: 'الصفحة مش موجودة | ' + site.name,
+      title: 'الصفحة مش موجودة | ' + site.name + ' (' + BRAND_EN + ')',
       description: 'الصفحة المطلوبة مش موجودة.',
       path: '/404.html',
       noindex: true,
@@ -724,6 +735,7 @@ ${profiles.map(personCard).join('\n')}
   <article class="page-head">
     <p class="kicker">البروفايلات</p>
     <h1 class="page-title">ناس بنشتغل معاها</h1>
+    ${brandLine}
     <p class="lead">كل بروفايل بصورة ونبذة ولينكات، وصفحة مستقلة تقدر تشاركها لوحدها.</p>
   </article>
 
@@ -736,8 +748,8 @@ ${profiles.map(personCard).join('\n')}
   return shell({
     headHtml: head({
       site,
-      title: 'البروفايلات | ' + site.name,
-      description: 'بروفايلات: صور ونبذات ولينكات، وكل واحد بصفحة مستقلة.',
+      title: 'البروفايلات | ' + site.name + ' (' + BRAND_EN + ')',
+      description: 'بروفايلات محمد جيمي ميديا (Mohamed Gemy Media): صور ونبذات ولينكات، وكل واحد بصفحة مستقلة.',
       path: '/profiles/',
       jsonld: {
         '@context': 'https://schema.org',
@@ -875,8 +887,8 @@ ${entries.map(logRow).join('\n')}
   return shell({
     headHtml: head({
       site,
-      title: 'السجل | ' + site.name,
-      description: 'سجل النشر على موقع محمد جيمي: كل عمل وكل بروفايل بتاريخ نشره ولينك صفحته.',
+      title: 'السجل | ' + site.name + ' (' + BRAND_EN + ')',
+      description: 'سجل النشر على موقع محمد جيمي ميديا (Mohamed Gemy Media): كل عمل وكل بروفايل بتاريخ نشره ولينك صفحته.',
       path: '/log/',
       jsonld: {
         '@context': 'https://schema.org',
