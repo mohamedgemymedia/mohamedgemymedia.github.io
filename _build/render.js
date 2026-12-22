@@ -437,6 +437,8 @@ ${worksBlock}  <section class="services" aria-labelledby="services-title">
     <p class="sec-more-wrap"><a class="sec-more" href="/services/">تفاصيل كل خدمة ${arrowIcon}</a></p>
   </section>
 
+  <p class="sec-more-wrap"><a class="sec-more" href="https://mansheet.github.io/articles/mohamed-gemy.html">محمد جيمي — خبير سوشيال ميديا ${arrowIcon}</a></p>
+
   ${cta(site)}
 
   ${footer(content)}`;
