@@ -786,7 +786,9 @@ export function renderProfilePage(_content, p) {
   <header class="hero">
     ${pageAvatar(p.photo, p.name)}
 
-    <h1 class="name"><span class="grad-text">${esc(p.name)}</span></h1>
+    <h1 class="name"><span class="grad-text">${esc(p.name)}</span>
+      ${badge}
+    </h1>
 
     ${p.role ? `<p class="bio">${esc(p.role)}</p>` : ''}
     ${(p.bio || []).length ? `<div class="prose prose--hero">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
