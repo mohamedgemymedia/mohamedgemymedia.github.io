@@ -332,9 +332,9 @@ const profileStats = (p) => PROFILE_STATS.flatMap(({key, ...stat}) => {
 });
 
 const profileFooter = (p, links) => `<footer class="foot">
-  <p class="foot-name">${esc(p.name)}</p>
+  <p class="foot-name">${esc(p.footerName || p.name)}</p>
   ${p.tagline ? `<p class="foot-tag">${esc(p.tagline.replace(/\.$/, ''))}</p>` : ''}
-  <p class="foot-copy">© <span id="year">2026</span> ${esc(p.name)} — كل الحقوق محفوظة</p>
+  <p class="foot-copy">© <span id="year">2026</span> ${esc(p.footerRights || `${p.name} — كل الحقوق محفوظة`)}</p>
   ${links.length ? `<p class="foot-links">
     ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(' <span aria-hidden="true">·</span> ')}
   </p>` : ''}
