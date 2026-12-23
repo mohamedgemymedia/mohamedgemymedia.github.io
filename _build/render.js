@@ -331,10 +331,14 @@ const profileStats = (p) => PROFILE_STATS.flatMap(({key, ...stat}) => {
   return raw !== undefined && raw !== null && raw !== '' && Number.isSafeInteger(value) && value >= 0 ? [{...stat, value}] : [];
 });
 
+/* Every profile page carries the site owner's footer, not the profile owner's. */
+const PROFILE_FOOTER_NAME = 'Mohamed Gemy';
+const PROFILE_FOOTER_RIGHTS = 'Mohamed Gemy — All rights reserved';
+
 const profileFooter = (p, links) => `<footer class="foot">
-  <p class="foot-name">${esc(p.footerName || p.name)}</p>
+  <p class="foot-name">${esc(p.footerName || PROFILE_FOOTER_NAME)}</p>
   ${p.tagline ? `<p class="foot-tag">${esc(p.tagline.replace(/\.$/, ''))}</p>` : ''}
-  <p class="foot-copy"${p.footerRights ? ' dir="ltr"' : ''}>© <span id="year">2026</span> ${esc(p.footerRights || `${p.name} — كل الحقوق محفوظة`)}</p>
+  <p class="foot-copy" dir="ltr">© <span id="year">2026</span> ${esc(p.footerRights || PROFILE_FOOTER_RIGHTS)}</p>
   ${links.length ? `<p class="foot-links">
     ${links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>`).join(' <span aria-hidden="true">·</span> ')}
   </p>` : ''}
