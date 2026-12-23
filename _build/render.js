@@ -190,7 +190,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=3">
+<link rel="stylesheet" href="/assets/site.css?v=4">
 <script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>' : ''}`;
 }
 
@@ -294,11 +294,11 @@ const pageLoader = `<div class="loader" id="loader" aria-hidden="true">
   </svg>
 </div>`;
 
-const pageAvatar = (photo, name) => `<div class="avatar-wrap">
+const pageAvatar = (photo, name, opts = {}) => `<div class="avatar-wrap">
       <span class="avatar-glow" aria-hidden="true"></span>
       <span class="avatar-ring" aria-hidden="true"></span>
       ${photo
-        ? `<img class="avatar" src="${esc(photo)}" width="512" height="512" alt="${esc(name)}" fetchpriority="high" decoding="async">`
+        ? `<img class="avatar${opts.full ? ' avatar--full' : ''}" src="${esc(photo)}" width="512" height="512" alt="${esc(name)}" fetchpriority="high" decoding="async">`
         : `<span class="avatar avatar--empty" aria-hidden="true">${esc(Array.from(name.trim())[0] || '؟')}</span>`}
     </div>`;
 
@@ -770,6 +770,16 @@ ${profiles.map(personCard).join('\n')}
   });
 }
 
+const profileServiceRow = (s) => {
+  const detail = (s.detail || []).map((d) => String(d || '').trim()).filter(Boolean);
+  return `<li class="svc reveal">
+        <span class="svc-icon" aria-hidden="true">${serviceIcon(s.icon)}</span>
+        <div class="svc-body"><h3>${esc(s.title)}</h3>${s.short ? `<p>${esc(s.short)}</p>` : ''}${
+    detail.length ? `<div class="svc-detail">${detail.map((d) => `<p>${esc(d)}</p>`).join('')}</div>` : ''
+  }</div>
+      </li>`;
+};
+
 export function renderProfilePage(_content, p) {
   const links = (p.links || [])
     .filter((l) => l && safeUrl(l.url))
@@ -800,7 +810,7 @@ export function renderProfilePage(_content, p) {
   const body = `${pageLoader}
 
   <header class="hero">
-    ${pageAvatar(p.photo, p.name)}
+    ${pageAvatar(p.photo, p.name, { full: p.photoFit === 'contain' })}
 
     <h1 class="name"><span class="grad-text">${esc(p.name)}</span>
       ${badge}
@@ -820,10 +830,7 @@ export function renderProfilePage(_content, p) {
     <h2 id="services-title" class="sec-title">${services.length ? 'الخدمات' : 'الأرقام'}</h2>
     ${stats.length ? pageStats(stats) : ''}
     ${services.length ? `<ul class="svc-list">
-      ${services.map((s) => `<li class="svc reveal">
-        <span class="svc-icon" aria-hidden="true">${serviceIcon(s.icon)}</span>
-        <div class="svc-body"><h3>${esc(s.title)}</h3>${s.short ? `<p>${esc(s.short)}</p>` : ''}</div>
-      </li>`).join('\n      ')}
+      ${services.map(profileServiceRow).join('\n      ')}
     </ul>` : ''}
   </section>` : ''}
 

@@ -361,6 +361,10 @@ main.main-wide {
   box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.8);
   animation: float 7s ease-in-out infinite;
 }
+.avatar--full {
+  object-fit: contain;
+  background: #fff;
+}
 html[data-theme="light"] .avatar {
   box-shadow: 0 10px 26px -14px rgba(30, 25, 70, 0.5);
 }
@@ -714,6 +718,18 @@ html[data-theme="light"] .svc-icon {
   line-height: 1.85;
   color: var(--muted);
   margin-top: 3px;
+}
+.svc-detail {
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+.svc-detail p {
+  font-size: 13.2px;
+  line-height: 1.95;
+}
+.svc-detail p + p {
+  margin-top: 9px;
 }
 .svc-go {
   align-self: center;
