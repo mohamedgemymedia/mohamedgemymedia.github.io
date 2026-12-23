@@ -159,6 +159,35 @@
         }
       ],
       "published": "2026-12-23"
+    },
+    {
+      "slug": "mohammed-abdelnaser-elhamamy",
+      "name": "محمد عبدالناصر سعيد الهمامى",
+      "role": "مسؤول موارد بشرية",
+      "seoTitle": "محمد عبدالناصر سعيد الهمامى — مسؤول موارد بشرية",
+      "bio": [
+        "حاصل على ليسانس حقوق ٢٠٢٤، ويعمل حالياً مسؤول موارد بشرية في مستشفى البحر الأحمر بالغردقة."
+      ],
+      "photo": "/assets/profiles/mohammed-abdelnaser-elhamamy.jpg",
+      "links": [
+        {
+          "brand": "facebook",
+          "label": "",
+          "url": "https://www.facebook.com/MohammedAbdelnaser1907",
+          "showHandle": false
+        },
+        {
+          "brand": "tiktok",
+          "label": "",
+          "url": "https://www.tiktok.com/@mohammedelhamammy"
+        },
+        {
+          "brand": "instagram",
+          "label": "",
+          "url": "https://www.instagram.com/hawarybeh1907"
+        }
+      ],
+      "published": "2026-12-23"
     }
   ],
   "stats": [
