@@ -255,7 +255,12 @@
           ]
         }
       ],
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "stats": {
+        "projects": 150,
+        "clients": 90,
+        "years": 7
+      }
     }
   ],
   "stats": [
