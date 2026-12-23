@@ -118,6 +118,47 @@
         }
       ],
       "published": "2026-12-23"
+    },
+    {
+      "slug": "abdelrahman-marwan-mousa",
+      "name": "عبدالرحمن مروان موسي",
+      "role": "مروان زووم - marwan zoom 😂⚽️",
+      "seoTitle": "عبدالرحمن مروان موسي — مروان زووم",
+      "bio": [
+        "كورة + ضحك + حرق أعصاب",
+        "🎙️ تحليل بطريقتنا - فلسطين 🇵🇸 marketing social media, ai creator",
+        "غنياً بما قسمه الله لي 🖤"
+      ],
+      "photo": "/assets/profiles/abdelrahman-marwan-mousa.jpg",
+      "links": [
+        {
+          "brand": "youtube",
+          "label": "",
+          "url": "https://youtube.com/@abdomarwanofficially"
+        },
+        {
+          "brand": "instagram",
+          "label": "",
+          "url": "https://www.instagram.com/marwan_zoom93"
+        },
+        {
+          "brand": "facebook",
+          "label": "",
+          "url": "https://www.facebook.com/share/1K1p4dgA6j/",
+          "showHandle": false
+        },
+        {
+          "brand": "tiktok",
+          "label": "",
+          "url": "https://www.tiktok.com/@marwan_zoom"
+        },
+        {
+          "brand": "whatsapp",
+          "label": "",
+          "url": "https://wa.me/201068769899"
+        }
+      ],
+      "published": "2026-12-23"
     }
   ],
   "stats": [
