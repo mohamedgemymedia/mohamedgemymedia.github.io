@@ -772,7 +772,7 @@ export function renderProfilePage(_content, p) {
     .map((l) => ({
       brand: l.brand,
       name: l.label || platformName(l.brand),
-      handle: linkHandle(l.url),
+      handle: l.showHandle === false ? '' : linkHandle(l.url),
       url: safeUrl(l.url),
     }));
   const stats = profileStats(p);
@@ -783,6 +783,16 @@ export function renderProfilePage(_content, p) {
     catch { return false; }
   });
   const description = p.role?.trim() || p.bio?.[0] || p.name;
+  const gallery = (p.gallery || []).filter((g) => g && /^(https?:\/\/|\/)/i.test(String(g.image || '').trim())).slice(0, 6);
+  const galleryHtml = gallery.length ? `<section class="works-home" aria-labelledby="works-title">
+    <h2 id="works-title" class="sec-title">من أعماله</h2>
+    <div class="work-list">
+      ${gallery.map((g, i) => `<figure class="work-card reveal" style="--i:${i}">
+        <span class="work-thumb"><img src="${esc(g.image)}" alt="${esc(g.caption || p.name)}" loading="lazy" decoding="async"></span>
+        ${g.caption ? `<figcaption class="work-body"><span class="work-cap">${esc(g.caption)}</span></figcaption>` : ''}
+      </figure>`).join('\n      ')}
+    </div>
+  </section>` : '';
   const body = `${pageLoader}
 
   <header class="hero">
@@ -813,6 +823,8 @@ export function renderProfilePage(_content, p) {
     </ul>` : ''}
   </section>` : ''}
 
+  ${galleryHtml}
+
   ${whatsapp ? cta({ctaNote: p.ctaNote || ''}, whatsapp.url) : ''}
 
   ${profileFooter(p, links)}`.replace(/^[ \t]+$/gm, '');
@@ -820,7 +832,7 @@ export function renderProfilePage(_content, p) {
   return shell({
     headHtml: head({
       site: {name: p.name, brand: p.name},
-      title: p.name,
+      title: p.seoTitle || p.name,
       description,
       path: profileUrl(p),
       image: p.photo || undefined,
