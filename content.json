@@ -64,7 +64,20 @@
       ]
     }
   ],
-  "works": [],
+  "works": [
+    {
+      "slug": "videostyler",
+      "title": "VideoStyler — معالجة فيديو بستايلات",
+      "caption": "أداة بتاخد الفيديو وتطلّع منه نسخ بستايلات مختلفة.",
+      "body": [
+        "ترفع الفيديو، تختار الستايل، وتنزّل النسخة الجديدة من المتصفح.",
+        "ثلاثة ستايلات في النسخة الأولى: زوم أكشن، مراية، وسينمائي."
+      ],
+      "image": "/assets/works/videostyler.jpg",
+      "link": "https://videostyler.onrender.com",
+      "published": "2026-12-24"
+    }
+  ],
   "profiles": [
     {
       "slug": "itemhe",
