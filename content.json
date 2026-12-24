@@ -311,7 +311,9 @@
       "statLabels": {
         "projects": "جهاز تم إصلاحه"
       },
-      "published": "2026-12-24"
+      "published": "2026-12-24",
+      "photo": "/assets/profiles/hema-elsoul.jpg",
+      "photoFit": "contain"
     }
   ],
   "stats": [
