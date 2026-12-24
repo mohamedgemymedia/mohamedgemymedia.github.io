@@ -797,7 +797,13 @@ export function renderProfilePage(_content, p) {
     try { return /^(?:wa\.me|(?:[a-z]+\.)?whatsapp\.com)$/.test(new URL(l.url).hostname); }
     catch { return false; }
   });
-  const description = p.role?.trim() || p.bio?.[0] || p.name;
+  const role = (p.role || '').trim();
+  const roleClean = role
+    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const jobTitle = (p.jobTitle || roleClean).trim();
+  const description = [p.name, roleClean].filter(Boolean).join(' — ') || p.bio?.[0] || p.name;
   const gallery = (p.gallery || []).filter((g) => g && /^(https?:\/\/|\/)/i.test(String(g.image || '').trim())).slice(0, 6);
   const galleryHtml = gallery.length ? `<section class="works-home" aria-labelledby="works-title">
     <h2 id="works-title" class="sec-title">من أعماله</h2>
@@ -865,6 +871,7 @@ export function renderProfilePage(_content, p) {
         '@context': 'https://schema.org',
         '@type': 'Person',
         name: p.name,
+        ...(jobTitle ? {jobTitle} : {}),
         description,
         url: BASE + profileUrl(p),
         ...(p.photo ? {image: BASE + p.photo} : {}),
