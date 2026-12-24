@@ -860,7 +860,7 @@ export function renderProfilePage(_content, p) {
       title: p.seoTitle || p.name,
       description,
       path: profileUrl(p),
-      image: p.photo || undefined,
+      image: p.photo ? `/assets/profiles/og/${p.slug}.jpg` : undefined,
       jsonld: {
         '@context': 'https://schema.org',
         '@type': 'Person',
