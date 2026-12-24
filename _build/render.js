@@ -190,7 +190,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=6">
+<link rel="stylesheet" href="/assets/site.css?v=7">
 <script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>' : ''}`;
 }
 
@@ -711,7 +711,7 @@ export function render404(content) {
 
 /* ---------- profiles ---------- */
 
-const personCard = (p, i) => `<a class="work-card reveal" href="${profileUrl(p)}" style="--i:${i}">
+const personCard = (p, i) => `<a class="work-card work-card--person reveal" href="${profileUrl(p)}" style="--i:${i}">
       <span class="work-thumb">${
         p.photo ? `<img src="${esc(p.photo)}" alt="${esc(p.name)}" loading="lazy" decoding="async">` : ''
       }</span>
