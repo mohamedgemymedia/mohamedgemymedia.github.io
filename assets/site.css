@@ -695,6 +695,13 @@ html[data-theme="light"] .link-card {
   background: linear-gradient(150deg, rgba(168, 85, 247, 0.18), rgba(34, 211, 238, 0.12));
   border: 1px solid rgba(168, 85, 247, 0.22);
 }
+.svc--about .svc-body p {
+  font-size: 13.5px;
+  line-height: 1.95;
+}
+.svc--about .svc-body p + p {
+  margin-top: 11px;
+}
 html[data-theme="light"] .svc-icon {
   color: var(--p1);
   background: linear-gradient(150deg, rgba(124, 58, 237, 0.12), rgba(8, 145, 178, 0.1));
@@ -1392,10 +1399,12 @@ html[data-theme="light"] .toast {
 .avatar--empty {
   display: grid;
   place-items: center;
-  font-size: 44px;
-  font-weight: 900;
   color: #fff;
   background: linear-gradient(135deg, #a855f7, #22d3ee);
+}
+.avatar--empty svg {
+  width: 52%;
+  height: 52%;
 }
 .prose--hero {
   margin: 14px auto 0;

@@ -190,7 +190,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=4">
+<link rel="stylesheet" href="/assets/site.css?v=6">
 <script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>' : ''}`;
 }
 
@@ -299,7 +299,7 @@ const pageAvatar = (photo, name, opts = {}) => `<div class="avatar-wrap">
       <span class="avatar-ring" aria-hidden="true"></span>
       ${photo
         ? `<img class="avatar${opts.full ? ' avatar--full' : ''}" src="${esc(photo)}" width="512" height="512" alt="${esc(name)}" fetchpriority="high" decoding="async">`
-        : `<span class="avatar avatar--empty" aria-hidden="true">${esc(Array.from(name.trim())[0] || '؟')}</span>`}
+        : `<span class="avatar avatar--empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="9" r="3.5"/><path d="M4.9 20.2c.8-3.6 3.6-5.7 7.1-5.7s6.3 2.1 7.1 5.7"/></svg></span>`}
     </div>`;
 
 const pageTagline = (text) => `<p class="tagline">
@@ -328,7 +328,8 @@ export const PROFILE_STATS = [
 const profileStats = (p) => PROFILE_STATS.flatMap(({key, ...stat}) => {
   const raw = p.stats?.[key];
   const value = Number(raw);
-  return raw !== undefined && raw !== null && raw !== '' && Number.isSafeInteger(value) && value >= 0 ? [{...stat, value}] : [];
+  const label = (p.statLabels && String(p.statLabels[key] || '').trim()) || stat.label;
+  return raw !== undefined && raw !== null && raw !== '' && Number.isSafeInteger(value) && value >= 0 ? [{...stat, label, value}] : [];
 });
 
 /* Every profile page carries the site owner's footer, not the profile owner's. */
@@ -807,6 +808,19 @@ export function renderProfilePage(_content, p) {
       </figure>`).join('\n      ')}
     </div>
   </section>` : '';
+  const aboutBody = ((p.about && p.about.body) || []).map((x) => String(x || '').trim()).filter(Boolean);
+  const aboutHtml = aboutBody.length
+    ? `<section class="services" aria-labelledby="about-title">
+    <h2 id="about-title" class="sec-title">${esc((p.about && p.about.title) || 'نبذة')}</h2>
+    <div class="svc svc--about reveal">
+      <div class="svc-body">
+        ${aboutBody.map((x) => `<p>${esc(x)}</p>`).join('\n        ')}
+      </div>
+    </div>
+  </section>
+
+  `
+    : '';
   const body = `${pageLoader}
 
   <header class="hero">
@@ -826,7 +840,7 @@ export function renderProfilePage(_content, p) {
     ${links.map(linkCard).join('\n    ')}
   </nav>` : ''}
 
-  ${stats.length || services.length ? `<section class="services" aria-labelledby="services-title">
+  ${aboutHtml}${stats.length || services.length ? `<section class="services" aria-labelledby="services-title">
     <h2 id="services-title" class="sec-title">${services.length ? 'الخدمات' : 'الأرقام'}</h2>
     ${stats.length ? pageStats(stats) : ''}
     ${services.length ? `<ul class="svc-list">
