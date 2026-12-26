@@ -10,7 +10,8 @@
     "phoneDisplay": "+20 111 015 9221",
     "whatsappText": "السلام عليكم محمد، جاي من موقعك وعايز أطلب خدمة.",
     "ctaNote": "رد في نفس اليوم، ولو مشغول هقولك معادي بالظبط.",
-    "updated": "2026-12-26"
+    "updated": "2026-12-26",
+  "sameAsExtra": ["https://www.facebook.com/profile.php?id=61569143671916"]
   },
   "services": [
     {

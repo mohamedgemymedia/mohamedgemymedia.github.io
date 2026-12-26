@@ -352,7 +352,7 @@ export function renderHome(content) {
       links
         .filter((l) => l.brand !== 'whatsapp' && safeUrl(l.url))
         .map((l) => safeUrl(l.url))
-        .concat(BASE + '/')
+        .concat((site.sameAsExtra || []).map((u) => safeUrl(u)).filter(Boolean))
     ),
   ];
   const jsonld = {
