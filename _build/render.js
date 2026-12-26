@@ -347,6 +347,14 @@ const profileFooter = (p, links) => `<footer class="foot">
 
 export function renderHome(content) {
   const { site, stats, links, services, works = [] } = content;
+  const sameAs = [
+    ...new Set(
+      links
+        .filter((l) => l.brand !== 'whatsapp' && safeUrl(l.url))
+        .map((l) => safeUrl(l.url))
+        .concat(BASE + '/')
+    ),
+  ];
   const jsonld = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -361,7 +369,7 @@ export function renderHome(content) {
         url: BASE + '/',
         telephone: site.phone,
         knowsAbout: services.map((s) => s.title),
-        sameAs: links.filter((l) => l.brand !== 'whatsapp').map((l) => l.url),
+        sameAs,
       },
       {
         '@type': 'WebSite',
