@@ -159,7 +159,7 @@ const themeToggle = (label = 'تبديل الوضع الليلي والنهار�
 
 /* ---------- head ---------- */
 
-function head({ site, title, description, path, image, jsonld, noindex }) {
+function head({ site, title, description, path, image, jsonld, noindex, locale = 'ar_EG' }) {
   const url = BASE + path;
   const img = esc(BASE + (image || '/assets/og-image.jpg'));
   return `<meta charset="utf-8">
@@ -173,7 +173,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <meta name="theme-color" content="#f3f4fa" media="(prefers-color-scheme: light)">
 <meta property="og:type" content="profile">
 <meta property="og:site_name" content="${esc(site.brand)}">
-<meta property="og:locale" content="ar_EG">
+<meta property="og:locale" content="${esc(locale)}">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
@@ -190,7 +190,7 @@ function head({ site, title, description, path, image, jsonld, noindex }) {
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/cairo-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=7">
+<link rel="stylesheet" href="/assets/site.css?v=8">
 <script>(function(){try{var s=localStorage.getItem('mg-theme');var t=s||(window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t;if(sessionStorage.getItem('mg-seen'))document.documentElement.classList.add('seen');document.documentElement.classList.add('js');}catch(e){}})();</script>${jsonld ? '\n<script type="application/ld+json">' + JSON.stringify(jsonld).replace(/</g, '\\u003c') + '</script>' : ''}`;
 }
 
@@ -217,14 +217,14 @@ const footer = (content) => { const site = content.site; return `<footer class="
   </p>
 </footer>`; };
 
-const cta = (site, url = waLink(site)) => `<section class="cta" aria-labelledby="cta-title">
-  <h2 id="cta-title" class="sr-only">اطلب خدمتك</h2>
+const cta = (site, url = waLink(site), labels = {}) => `<section class="cta" aria-labelledby="cta-title">
+  <h2 id="cta-title" class="sr-only">${esc(labels.title || 'اطلب خدمتك')}</h2>
   <a class="cta-btn" href="${esc(url)}" target="_blank" rel="noopener">
     <span class="cta-glow" aria-hidden="true"></span>
     <svg class="cta-ico" viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${BRAND_ICONS.whatsapp}</svg>
-    <span>اطلب خدمتك على واتساب</span>
+    <span>${esc(labels.btn || 'اطلب خدمتك على واتساب')}</span>
   </a>
-  <p class="cta-note">${esc(site.ctaNote)}</p>
+  ${site.ctaNote ? `<p class="cta-note">${esc(site.ctaNote)}</p>` : ''}
 </section>`;
 
 const topbar = (site, backHref, backLabel) => `<header class="topbar">
@@ -235,13 +235,13 @@ const topbar = (site, backHref, backLabel) => `<header class="topbar">
   </a>
 </header>`;
 
-const shell = ({ headHtml, body, mainClass = '', scriptVersion = '' }) => `<!doctype html>
-<html lang="ar" dir="rtl">
+const shell = ({ headHtml, body, mainClass = '', scriptVersion = '', lang = 'ar', dir = 'rtl', skipLabel = 'تخطَّ إلى المحتوى' }) => `<!doctype html>
+<html lang="${lang}" dir="${dir}">
 <head>
 ${headHtml}
 </head>
 <body>
-<a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+<a class="skip" href="#main">${esc(skipLabel)}</a>
 ${background}
 ${themeToggle()}
 <main id="main" class="${mainClass || (/class="topbar"/.test(body) ? 'main-wide' : '')}">
@@ -306,7 +306,7 @@ const pageTagline = (text) => `<p class="tagline">
       <span class="tw-wrap" dir="ltr"><span class="tw" id="tw" data-text="${esc(text)}">${esc(text)}</span><span class="cursor" aria-hidden="true"></span></span>
     </p>`;
 
-const pageShare = (name) => `<button class="share" id="shareBtn" type="button"${name ? ` data-share-text="${esc(name)}"` : ''}>${shareIcon}<span>مشاركة الموقع</span></button>`;
+const pageShare = (name, label = 'مشاركة الموقع') => `<button class="share" id="shareBtn" type="button"${name ? ` data-share-text="${esc(name)}"` : ''}>${shareIcon}<span>${esc(label)}</span></button>`;
 
 const pageStats = (stats) => `<ul class="stats">
 ${stats
@@ -841,13 +841,14 @@ export function renderProfilePage(_content, p) {
     ${pageAvatar(p.photo, p.name, { full: p.photoFit === 'contain' })}
 
     <h1 class="name"><span class="grad-text">${esc(p.name)}</span>
+      ${p.alias ? `<span class="alias" style="font-size:clamp(12px,3.2vw,14px);font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 10px;line-height:1.6">${esc(p.alias)}</span>` : ''}
       ${badge}
     </h1>
 
     ${p.role ? `<p class="bio">${esc(p.role)}</p>` : ''}
     ${(p.bio || []).length ? `<div class="prose prose--hero">${p.bio.map((x) => `<p>${esc(x)}</p>`).join('')}</div>` : ''}
     ${p.tagline ? pageTagline(p.tagline) : ''}
-    ${pageShare(p.name)}
+    ${pageShare(p.name, p.lang === 'en' ? 'Share site' : undefined)}
   </header>
 
   ${links.length ? `<nav class="links" aria-label="لينكات ${esc(p.name)}">
@@ -864,7 +865,7 @@ export function renderProfilePage(_content, p) {
 
   ${galleryHtml}
 
-  ${whatsapp ? cta({ctaNote: p.ctaNote || ''}, whatsapp.url) : ''}
+  ${whatsapp ? cta({ctaNote: p.ctaNote || ''}, whatsapp.url, p.lang === 'en' ? {title: 'Get in touch', btn: 'Message on WhatsApp'} : undefined) : ''}
 
   ${profileFooter(p, links)}`.replace(/^[ \t]+$/gm, '');
 
@@ -875,6 +876,7 @@ export function renderProfilePage(_content, p) {
       description,
       path: profileUrl(p),
       image: p.photo ? `/assets/profiles/og/${p.slug}.jpg` : undefined,
+      locale: p.lang === 'en' ? 'en_US' : 'ar_EG',
       jsonld: {
         '@context': 'https://schema.org',
         '@type': 'Person',
@@ -888,6 +890,9 @@ export function renderProfilePage(_content, p) {
     }),
     body,
     scriptVersion: '?v=23',
+    lang: p.lang || 'ar',
+    dir: p.dir || 'rtl',
+    skipLabel: p.lang === 'en' ? 'Skip to content' : undefined,
   });
 }
 

@@ -1477,3 +1477,15 @@ html[data-theme="light"] .log-kind {
   line-height: 1.8;
   color: var(--muted);
 }
+
+/* ---------- English (LTR) profile pages ---------- */
+[dir="ltr"] .lc-arrow {
+  transform: scaleX(-1);
+}
+[dir="ltr"] .link-card:hover .lc-arrow,
+[dir="ltr"] .link-card:focus-visible .lc-arrow {
+  transform: scaleX(-1) translateX(-5px);
+}
+[dir="ltr"] .name {
+  letter-spacing: -0.4px;
+}

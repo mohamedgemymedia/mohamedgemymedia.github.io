@@ -10,7 +10,7 @@
     "phoneDisplay": "+20 111 015 9221",
     "whatsappText": "السلام عليكم محمد، جاي من موقعك وعايز أطلب خدمة.",
     "ctaNote": "رد في نفس اليوم، ولو مشغول هقولك معادي بالظبط.",
-    "updated": "2026-12-23"
+    "updated": "2026-12-26"
   },
   "services": [
     {
@@ -329,6 +329,34 @@
       "published": "2026-12-24",
       "photo": "/assets/profiles/hema-elsoul.jpg",
       "photoFit": "contain"
+    },
+    {
+      "name": "Muhammad Mahmmoud Youssef",
+      "slug": "muhammad-mahmmoud-youssef",
+      "alias": "\u201cDragon\u201d",
+      "role": "Founder and Business Owner, Comforty Home Co. \u2014 English professional speaker",
+      "jobTitle": "Founder and Business Owner",
+      "seoTitle": "Muhammad Mahmmoud Youssef \u201cDragon\u201d \u2014 Founder of Comforty Home Co.",
+      "lang": "en",
+      "dir": "ltr",
+      "bio": [
+        "Muhammad Mahmmoud Youssef \u2014 known as \u201cDragon\u201d \u2014 is the founder and owner of Comforty Home Co., where he leads the company\u2019s direction, growth and customer experience. A professional English speaker, he is known for clear, confident communication and for building long-term relationships with clients and partners. Under his leadership, Comforty Home Co. has grown into a trusted name in home comfort, built on quality products and service people come back for."
+      ],
+      "links": [
+        {
+          "brand": "facebook",
+          "label": "Facebook",
+          "url": "https://www.facebook.com/M.Mahmmoud",
+          "showHandle": false
+        },
+        {
+          "brand": "whatsapp",
+          "label": "WhatsApp",
+          "url": "https://wa.me/201117004233"
+        }
+      ],
+      "photo": "/assets/profiles/muhammad-mahmmoud-youssef.jpg",
+      "published": "2026-12-26"
     }
   ],
   "stats": [
